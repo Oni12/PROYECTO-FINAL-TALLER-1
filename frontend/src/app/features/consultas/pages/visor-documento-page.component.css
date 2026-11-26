@@ -1,0 +1,81 @@
+@import '../../../shared/styles/crud-page.css';
+
+:host {
+  display: block;
+  min-height: 100%;
+  color: var(--text);
+}
+
+.visor-panel {
+  padding: 20px 22px 22px;
+}
+
+.visor-heading {
+  margin: 0 0 14px;
+  color: var(--primary);
+  font-size: 1.02rem;
+}
+
+.visor-frame {
+  overflow: hidden;
+  min-height: 68vh;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.visor-frame iframe {
+  display: block;
+  width: 100%;
+  min-height: 68vh;
+  border: 0;
+  background: #fff;
+}
+
+.visor-frame img {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.visor-mensaje {
+  margin: 0;
+  padding: 60px 20px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.visor-mensaje-error {
+  color: var(--danger);
+}
+
+.visor-abrir {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--primary-light);
+  font-size: 0.82rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.visor-abrir:hover,
+.visor-abrir:focus-visible {
+  text-decoration: underline;
+}
+
+.visor-origen {
+  margin-top: 16px;
+}
+
+.visor-origen-title {
+  margin: 0 0 4px;
+  color: var(--primary);
+  font-weight: 650;
+}
+
+.visor-origen-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}

@@ -1,0 +1,129 @@
+:host {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  pointer-events: none;
+}
+
+.confirmation-backdrop {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(15 39 66 / 38%);
+  pointer-events: auto;
+}
+
+.confirmation-dialog {
+  display: flex;
+  width: min(100%, 390px);
+  min-height: 176px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 32px 24px 24px;
+  border: 2px solid #454545;
+  border-radius: 22px;
+  background: #f1f1f1;
+  box-shadow: 0 12px 30px rgb(15 39 66 / 18%);
+  text-align: center;
+}
+
+.confirmation-dialog p {
+  margin: 0;
+  color: #1f2937;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.confirmation-actions {
+  display: flex;
+  justify-content: center;
+  gap: clamp(24px, 8vw, 50px);
+  margin-top: 28px;
+}
+
+.confirmation-button {
+  min-width: 105px;
+  min-height: 32px;
+  padding: 6px 14px;
+  border: 1px solid #4d77ba;
+  border-radius: 6px;
+  background: linear-gradient(#91bff3, #2861b7);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 38%);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  transition: filter 140ms ease, box-shadow 140ms ease;
+}
+
+.confirmation-button:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.confirmation-button:focus-visible {
+  outline: 3px solid #1e3a5f;
+  outline-offset: 3px;
+}
+
+.confirmation-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.confirmation-backdrop-person-status {
+  padding: 18px;
+}
+
+.confirmation-dialog-person-status {
+  width: min(100%, 480px);
+  min-height: 224px;
+  padding: 32px 28px 24px;
+  border-color: #333;
+  background: #eee;
+  box-shadow: none;
+}
+
+.confirmation-dialog-person-status p {
+  color: #111;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+
+.confirmation-actions-person-status {
+  gap: clamp(24px, 12vw, 60px);
+  margin-top: 28px;
+}
+
+.confirmation-button-person-status {
+  min-width: 132px;
+  min-height: 36px;
+  border-radius: 7px;
+  font-size: 1rem;
+}
+
+@media (max-width: 420px) {
+  .confirmation-dialog {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .confirmation-actions {
+    gap: 14px;
+  }
+
+  .confirmation-button {
+    min-width: 0;
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confirmation-button {
+    transition: none;
+  }
+}

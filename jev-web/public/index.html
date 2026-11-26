@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jev &amp; Clef · preguntas tipadas</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%237c5cff'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+
+  <main class="shell">
+    <header class="top">
+      <div class="brand">
+        <span class="logo">JC</span>
+        <div>
+          <h1>Jev · Clef · Luna</h1>
+          <p>Modelos de decisión · TypeSafe, Cloudflare y OpenAI</p>
+        </div>
+      </div>
+      <div class="pills">
+        <span id="status-jev" class="pill pill-wait">Jev…</span>
+        <span id="status-clef" class="pill pill-wait">Clef…</span>
+        <span id="status-luna" class="pill pill-wait">Luna…</span>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab is-active" data-tab="ask" role="tab">Preguntar</button>
+      <button class="tab" data-tab="chat" role="tab">Chat</button>
+      <button class="tab" data-tab="raw" role="tab">Avanzado</button>
+      <button class="tab" data-tab="settings" role="tab">Ajustes</button>
+    </nav>
+
+    <!-- ---------------------------------------------------------- -->
+    <section id="panel-ask" class="panel is-active">
+      <form id="ask-form" class="card">
+        <div class="field">
+          <span>Modelo</span>
+          <div class="segmented" id="provider-switch" role="radiogroup">
+            <button type="button" class="seg is-active" data-provider="jev">
+              Jev <small>TypeSafe</small>
+            </button>
+            <button type="button" class="seg" data-provider="clef">
+              Clef-flash <small>Cloudflare</small>
+            </button>
+            <button type="button" class="seg" data-provider="luna">
+              Luna <small>OpenAI · el más rápido</small>
+            </button>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Tu pregunta</span>
+          <textarea id="question" rows="3" placeholder="¿Debo escalar este ticket al equipo de pagos?" required></textarea>
+        </label>
+
+        <div class="examples">
+          <button type="button" class="chip" data-fill="¿Es esto un bug o una petición de funcionalidad?">¿Bug o feature?</button>
+          <button type="button" class="chip" data-fill="¿Qué equipo debe atender este caso?">¿Qué equipo?</button>
+          <button type="button" class="chip" data-fill="¿Cómo de urgente es este problema?">¿Urgencia?</button>
+        </div>
+
+        <div id="images-block" class="images-block is-hidden">
+          <div class="images-head">
+            <span>Imágenes <small>(hasta 4 · PNG, JPEG o WebP · 4 MB cada una)</small></span>
+            <button type="button" class="ghost" id="pick-images">Añadir imágenes</button>
+          </div>
+          <input id="image-input" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden />
+          <div id="image-drop" class="dropzone" tabindex="0">
+            <strong>Arrastra imágenes aquí</strong>
+            <span>o pulsa en «Añadir imágenes». Clef-flash y Luna las leen junto al contexto.</span>
+          </div>
+          <div id="thumbs" class="thumbs"></div>
+        </div>
+
+        <details class="context-wrap">
+          <summary>Contexto (opcional, pero mejora mucho la respuesta)</summary>
+          <textarea id="context" rows="3" placeholder="Pega aquí el ticket, el mensaje del cliente, los datos…"></textarea>
+        </details>
+
+        <div class="field">
+          <span>Tipo de respuesta</span>
+          <div class="segmented" role="radiogroup">
+            <button type="button" class="seg is-active" data-type="noul">Sí / No</button>
+            <button type="button" class="seg" data-type="choice">Elegir opción</button>
+            <button type="button" class="seg" data-type="score">Nivel</button>
+          </div>
+        </div>
+
+        <div id="extra-choice" class="field is-hidden">
+          <span>Opciones <small>(una por línea · <code>clave | descripción</code>)</small></span>
+          <textarea id="options" rows="4">pagos | Checkout, facturación o pagos
+frontend | Renderizado o compatibilidad
+cuentas | Login, permisos o perfil</textarea>
+        </div>
+
+        <div id="extra-score" class="field is-hidden">
+          <span>Niveles <small>(de menor a mayor, 2 a 10)</small></span>
+          <textarea id="levels" rows="4">Se puede esperar sin impacto
+Molesto pero hay workaround
+Bloquea al cliente y pierde dinero
+Caída total del servicio en producción</textarea>
+        </div>
+
+        <button class="primary" id="ask-submit" type="submit">
+          <span class="label">Preguntar a Jev</span>
+          <span class="spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <div id="answer" class="answer" aria-live="polite"></div>
+
+      <div id="history-wrap" class="history is-hidden">
+        <h2>Historial</h2>
+        <ul id="history"></ul>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------- -->
+    <section id="panel-chat" class="panel">
+      <div class="card">
+        <p class="note">
+          El <strong>chat</strong> usa <code>typesafe/jev-router</code>, un enrutador que elige el mejor modelo
+          para cada mensaje. Ni Jev ni Clef escriben texto libre: para juicios tipados usa <em>Preguntar</em>.
+        </p>
+        <div id="messages" class="messages">
+          <div class="empty">Escribe algo para empezar.</div>
+        </div>
+        <form id="chat-form" class="chat-bar">
+          <textarea id="chat-input" rows="1" placeholder="Escribe un mensaje… (Ctrl+Enter para enviar)"></textarea>
+          <button class="primary compact" type="submit"><span class="label">Enviar</span><span class="spinner"></span></button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------- -->
+    <section id="panel-raw" class="panel">
+      <div class="card">
+        <p class="note">
+          Petición directa con el formato oficial <code>{ state, questions }</code>. Funciona con Jev
+          (<code>/api/alpha/decisions</code>) y con Clef-flash (<code>@cf/cloudflare/clef-flash</code>).
+        </p>
+        <div class="field">
+          <span>Proveedor</span>
+          <div class="segmented" id="raw-provider" role="radiogroup">
+            <button type="button" class="seg is-active" data-provider="jev">Jev</button>
+            <button type="button" class="seg" data-provider="clef">Clef-flash</button>
+            <button type="button" class="seg" data-provider="luna">Luna</button>
+          </div>
+        </div>
+        <label class="field">
+          <span>Body JSON</span>
+          <textarea id="raw-body" rows="18" spellcheck="false"></textarea>
+        </label>
+        <button class="primary" id="raw-submit" type="button">
+          <span class="label">Enviar</span><span class="spinner"></span>
+        </button>
+        <div id="raw-out" class="answer"></div>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------- -->
+    <section id="panel-settings" class="panel">
+      <div class="card">
+        <h2 class="card-title">Clef-flash</h2>
+        <p class="note">
+          Ya funciona <strong>vía OpenRouter</strong> con la misma key que Jev (<code>cloudflare/clef-flash</code>),
+          incluidas las imágenes. Esta pantalla solo hace falta si quieres llamar a Cloudflare
+          <strong>directamente</strong> (<code>CLEF_TRANSPORT=cloudflare</code>), que requiere Account ID y un
+          API Token con permiso <code>Workers AI · Read</code>. Se guardan en tu PC
+          (<code>jev-web/data/settings.json</code>).
+        </p>
+
+        <form id="settings-form">
+          <label class="field">
+            <span>Account ID</span>
+            <input id="cf-account" type="text" placeholder="p. ej. 1a2b3c4d5e6f7g8h9i0j" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>API Token</span>
+            <input id="cf-token" type="password" placeholder="pega el token (no se muestra de vuelta)" autocomplete="new-password" />
+          </label>
+          <div class="row">
+            <button class="primary" type="submit"><span class="label">Guardar</span><span class="spinner"></span></button>
+            <button class="ghost" type="button" id="test-clef">Probar conexión</button>
+            <a class="ghost link" href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noreferrer">Crear token ↗</a>
+          </div>
+        </form>
+
+        <div id="settings-status" class="settings-status"></div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>Corriendo en tu PC · <code>127.0.0.1</code></span>
+      <span>
+        <a href="https://openrouter.ai/typesafe/jev-router" target="_blank" rel="noreferrer">Jev ↗</a>
+        ·
+        <a href="https://developers.cloudflare.com/workers-ai/models/clef-flash/" target="_blank" rel="noreferrer">Clef-flash ↗</a>
+        ·
+        <a href="https://openrouter.ai/openai/gpt-6-luna" target="_blank" rel="noreferrer">Luna ↗</a>
+      </span>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

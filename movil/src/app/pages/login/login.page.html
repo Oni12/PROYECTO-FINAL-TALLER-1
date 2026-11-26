@@ -1,0 +1,45 @@
+<ion-content [fullscreen]="true" class="login-content">
+  <div class="login-caja">
+    <h1 class="login-titulo">Iniciar sesión con:</h1>
+
+    <form [formGroup]="form" (ngSubmit)="ingresar()" novalidate>
+      <label class="campo" for="username">
+        <span class="campo-etiqueta">Login:</span>
+        <input
+          id="username"
+          class="campo-entrada"
+          type="text"
+          formControlName="username"
+          placeholder="Ingrese login."
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          maxlength="15"
+        />
+      </label>
+
+      <label class="campo" for="password">
+        <span class="campo-etiqueta">Password:</span>
+        <input
+          id="password"
+          class="campo-entrada"
+          type="password"
+          formControlName="password"
+          placeholder="Ingrese su password."
+          autocomplete="current-password"
+          maxlength="200"
+        />
+      </label>
+
+      @if (error()) {
+        <p class="login-error" role="alert">{{ error() }}</p>
+      }
+
+      <div class="acciones">
+        <button class="login-boton" type="submit" [disabled]="cargando()">
+          {{ cargando() ? 'Ingresando...' : 'Ingresar' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</ion-content>

@@ -1,0 +1,55 @@
+/* Estilos globales de la aplicacion movil. */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ion-background-color);
+  color: var(--ion-text-color);
+  font-family: var(--ion-font-family);
+  -webkit-font-smoothing: antialiased;
+}
+
+ion-button {
+  --border-radius: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+ion-content {
+  --background: var(--ion-background-color);
+}
+
+/* Contenedor seguro para pantallas con notch. */
+.pantalla-segura {
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+}
+
+/* Mensajes de error reutilizables. */
+.mensaje-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(207, 58, 74, 0.25);
+  background: rgba(207, 58, 74, 0.08);
+  color: #a62836;
+  font-size: 0.88rem;
+  line-height: 1.35;
+
+  ion-icon {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    font-size: 1.1rem;
+  }
+}

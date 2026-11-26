@@ -1,0 +1,76 @@
+# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+
+# Compiled output (Angular vive en frontend/)
+/frontend/dist
+/tmp
+/frontend/tmp
+/frontend/out-tsc
+/frontend/bazel-out
+
+# Node
+/frontend/node_modules
+/frontend/.pnpm-store
+/movil/node_modules
+/movil/www
+/movil/.angular
+/movil/out-tsc
+npm-debug.log
+yarn-error.log
+
+# IDEs and editors
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.history/*
+
+# Miscellaneous
+/frontend/.angular/cache
+.sass-cache/
+/connect.lock
+/coverage
+/backend/uploads/fotos/
+/libpeerconnection.log
+testem.log
+/typings
+__screenshots__/
+
+# Env files
+.env
+!.env.example
+
+# Respaldos de base de datos (binarios)
+/database/backups/
+
+# Herramientas y metadatos locales de IDE (no versionar)
+/backend/.metadata/
+/backend/apache-maven-3.9.16/
+/backend/apache-maven-3.9.16-bin.zip
+/frontend/.angular/
+/frontend/.source/
+
+# Copias de respaldo del proyecto
+/presentacion 4/
+/presentacion 4.zip
+
+# Archivos de agentes, planes y documentacion generada
+*.md
+AGENTS.md
+.codex/
+.opencode/
+.claude/
+.cursor/
+
+# System files
+.DS_Store
+Thumbs.db

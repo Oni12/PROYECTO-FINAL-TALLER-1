@@ -1,0 +1,236 @@
+@import '../../../shared/styles/crud-page.css';
+
+:host {
+  display: block;
+  min-height: 100%;
+  color: var(--text);
+}
+
+/* ===== Encabezado de la tarjeta (mismo patron que B-12) ===== */
+.card-heading {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 22px;
+  border-bottom: 1px solid var(--border);
+  background: #f8fbff;
+}
+
+.card-heading-title {
+  color: var(--primary);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+/* ===== B-13: filtros Fecha Inicio, Fecha Fin, Estudiante, Nro. Prestamo ===== */
+.filters {
+  display: grid;
+  grid-template-columns:
+    minmax(140px, 0.8fr) minmax(140px, 0.8fr) minmax(180px, 1.25fr)
+    minmax(160px, 1fr) auto;
+  min-height: auto;
+  align-items: end;
+  gap: 14px clamp(12px, 2vw, 22px);
+  padding: 16px 22px 18px;
+}
+
+.filters .search-field,
+.filters .type-field {
+  width: 100%;
+}
+
+.filters .type-field input[type='date'] {
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: 0;
+  background: var(--surface);
+  box-shadow: inset 0 1px 2px rgb(30 58 95 / 4%);
+  color: var(--text);
+  font-size: 0.86rem;
+}
+
+.filters .type-field input[type='date']:focus {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3px rgb(47 111 165 / 14%);
+}
+
+.filters .status-filter {
+  margin: 0 0 8px;
+}
+
+/* B-14: fechas, estudiante y estado */
+.filters-anular {
+  grid-template-columns:
+    minmax(140px, 0.8fr) minmax(140px, 0.8fr) minmax(190px, 1.25fr) auto;
+  justify-content: start;
+}
+
+/* ===== Tabla de prestamos ===== */
+.select-heading,
+.select-cell {
+  width: 46px;
+  min-width: 46px;
+  padding-right: 4px;
+  padding-left: 4px;
+  text-align: center;
+}
+
+.select-cell input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--primary-light);
+  cursor: pointer;
+}
+
+tbody tr.row-selected {
+  background: var(--primary-soft);
+}
+
+tbody tr.row-selected:hover {
+  background: var(--primary-soft);
+}
+
+.estado-cell {
+  white-space: nowrap;
+}
+
+.estado-cell .badge {
+  margin-left: 4px;
+}
+
+/* ===== DETALLE DE PRESTAMO / DEVOLUCIONES ===== */
+.detalle-panel {
+  padding: 18px 22px 22px;
+  border-top: 2px solid var(--border);
+  background: #fbfdff;
+}
+
+.detalle-heading {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.detalle-titulo {
+  margin: 0;
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.detalle-marcar {
+  min-height: 32px;
+  justify-self: end;
+  padding: 0 12px;
+  font-size: 0.78rem;
+}
+
+.detalle-panel .table-wrap {
+  width: min(100%, 760px);
+  margin-right: auto;
+  margin-left: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.check-heading,
+.check-cell {
+  width: 84px;
+  text-align: center;
+}
+
+.check-cell input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--primary-light);
+  cursor: pointer;
+}
+
+.check-cell input[type='checkbox']:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+tbody tr.detalle-devuelto td {
+  color: var(--muted);
+}
+
+.detalle-error {
+  margin: 12px auto 0;
+  text-align: center;
+}
+
+.detalle-acciones {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+.detalle-acciones .button {
+  min-width: 190px;
+}
+
+/* ===== Adaptaciones ===== */
+@media (max-width: 1180px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filters .status-filter {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    margin: 2px 0 0;
+  }
+
+  .filters-anular {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+
+  .filters .status-filter {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .filters-anular {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card-heading {
+    padding: 14px 16px;
+  }
+
+  .detalle-panel {
+    padding: 16px 16px 18px;
+  }
+
+  .detalle-heading {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .detalle-heading > span {
+    display: none;
+  }
+
+  .detalle-titulo {
+    text-align: left;
+  }
+}

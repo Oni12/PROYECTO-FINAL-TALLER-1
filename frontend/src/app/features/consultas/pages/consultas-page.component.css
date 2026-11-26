@@ -1,0 +1,86 @@
+@import '../../../shared/styles/crud-page.css';
+
+:host {
+  display: block;
+  min-height: 100%;
+  color: var(--text);
+}
+
+.consulta-busqueda {
+  width: min(100%, 900px);
+  margin: 0 auto 22px;
+  padding: 20px 22px 24px;
+}
+
+.consulta-resultados {
+  padding: 20px 22px 22px;
+}
+
+.consulta-heading {
+  margin: 0 0 14px;
+  color: var(--primary);
+  font-size: 1.02rem;
+}
+
+.consulta-form {
+  display: grid;
+  width: min(100%, 640px);
+  margin: 0 auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+/* Cada filtro con su etiqueta arriba, apilados como en el documento. */
+.consulta-form .form-field {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 6px;
+  margin: 0;
+}
+
+.consulta-count {
+  margin: -4px 0 14px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.consulta-table .numero-col {
+  width: 54px;
+  min-width: 54px;
+  text-align: center;
+}
+
+.consulta-table th {
+  text-align: center;
+}
+
+.consulta-table td {
+  height: auto;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.consulta-link {
+  color: var(--primary-light);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.consulta-link:hover,
+.consulta-link:focus-visible {
+  text-decoration: underline;
+}
+
+.consulta-detalle {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.consulta-footer {
+  min-height: 0;
+  justify-content: center;
+  padding: 14px 0 0;
+  border-top: 0;
+}

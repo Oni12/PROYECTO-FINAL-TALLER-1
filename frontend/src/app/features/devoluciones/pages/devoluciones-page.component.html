@@ -1,0 +1,581 @@
+<section class="users-page" aria-labelledby="devoluciones-title">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">GESTIÓN DE PRÉSTAMOS</p>
+      <h1 id="devoluciones-title">{{ titulo }}</h1>
+    </div>
+  </header>
+
+  @if (esAnulacion) {
+    <!-- ============ B-14: anular devoluciones ============ -->
+    <section class="users-card" aria-label="Devoluciones registradas">
+      <header class="card-heading">
+        <span class="card-heading-title">Anular Devoluciones:</span>
+      </header>
+
+      <div class="filters filters-anular">
+        <label class="type-field">
+          <span>Fecha Inicio:</span>
+          <input
+            id="anular-desde"
+            type="date"
+            [(ngModel)]="filtroDesdeAnular"
+            [ngModelOptions]="{ standalone: true }"
+            (change)="aplicarFechasAnular()"
+          />
+        </label>
+
+        <label class="type-field">
+          <span>Fecha Fin:</span>
+          <input
+            id="anular-hasta"
+            type="date"
+            [(ngModel)]="filtroHastaAnular"
+            [ngModelOptions]="{ standalone: true }"
+            (change)="aplicarFechasAnular()"
+          />
+        </label>
+
+        <label class="search-field">
+          <span>Estudiante:</span>
+          <span class="search-input-wrap">
+            <input
+              id="anular-estudiante"
+              type="search"
+              [(ngModel)]="filtroEstudianteAnular"
+              [ngModelOptions]="{ standalone: true }"
+              placeholder="Nombre o apellido"
+              (keydown.enter)="aplicarBusquedaAnular()"
+            />
+            <span class="enter-hint">Enter</span>
+          </span>
+        </label>
+
+        <fieldset class="status-filter">
+          <legend>Estado</legend>
+          <label>
+            <input
+              type="radio"
+              name="devoluciones-status"
+              [checked]="estadoAnular === 'ACTIVOS'"
+              (change)="cambiarEstadoAnular('ACTIVOS')"
+            />
+            <span>Activos</span>
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="devoluciones-status"
+              [checked]="estadoAnular === 'BAJAS'"
+              (change)="cambiarEstadoAnular('BAJAS')"
+            />
+            <span>Bajas</span>
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="devoluciones-status"
+              [checked]="estadoAnular === 'TODOS'"
+              (change)="cambiarEstadoAnular('TODOS')"
+            />
+            <span>Todos</span>
+          </label>
+        </fieldset>
+      </div>
+
+      @if (error()) {
+        <p class="inline-error" role="alert">{{ error() }}</p>
+      }
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" class="select-heading" title="Seleccionar devolución">#</th>
+              <th scope="col">Cod.Dev.</th>
+              <th scope="col">Fecha</th>
+              <th scope="col">Estudiante</th>
+              <th scope="col">CodPres.</th>
+              <th scope="col">Estado</th>
+              <th scope="col" class="action-heading" title="Anular">B</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (isLoading()) {
+              <tr>
+                <td colspan="7" class="table-message">Cargando devoluciones…</td>
+              </tr>
+            } @else if (devolucionRows().length === 0) {
+              <tr>
+                <td colspan="7" class="table-message">
+                  <strong>No se encontraron devoluciones</strong>
+                  <span>Prueba con otro filtro.</span>
+                </td>
+              </tr>
+            } @else {
+              @for (devolucion of devolucionRows(); track devolucion.codd) {
+                <tr [class.row-selected]="estaSeleccionadaDevolucion(devolucion)">
+                  <td class="select-cell">
+                    <input
+                      type="radio"
+                      name="devolucion-seleccionada"
+                      [checked]="estaSeleccionadaDevolucion(devolucion)"
+                      [attr.aria-label]="'Seleccionar la devolución ' + devolucion.codd"
+                      (change)="seleccionarDevolucion(devolucion)"
+                    />
+                  </td>
+                  <td><strong>{{ devolucion.codd }}</strong></td>
+                  <td>{{ fechaVisible(devolucion.fecha) }}</td>
+                  <td>{{ devolucion.nombrePersona || devolucion.login || '—' }}</td>
+                  <td>{{ devolucion.copp ?? '—' }}</td>
+                  <td class="estado-cell">
+                    <span
+                      class="state-symbol"
+                      [class.state-symbol-inactive]="devolucion.estado !== 1"
+                      [attr.title]="estadoDevolucionLabel(devolucion.estado)"
+                    >
+                      @if (devolucion.estado === 1) {
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path
+                            d="M7.5 10.5v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3.5Zm0 0 4.2-8.1c.5-.9 2.1-.6 2.1.6v5.2h5.1a2 2 0 0 1 1.9 2.5l-2.2 8.1a3 3 0 0 1-2.9 2.2H7.5"
+                          />
+                        </svg>
+                      } @else {
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path
+                            d="M7.5 13.5v-11H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3.5Zm0 0 4.2 8.1c.5.9 2.1.6 2.1-.6v-5.2h5.1a2 2 0 0 0 1.9-2.5l-2.2-8.1a3 3 0 0 0-2.9-2.2H7.5"
+                          />
+                        </svg>
+                      }
+                    </span>
+                    <span class="visually-hidden">{{ estadoDevolucionLabel(devolucion.estado) }}</span>
+                  </td>
+                  <td class="action-cell">
+                    <button
+                      class="icon-button icon-button-danger"
+                      type="button"
+                      title="B: Anular devolución"
+                      [disabled]="devolucion.estado !== 1 || isAnulling()"
+                      [attr.aria-label]="'Anular la devolución ' + devolucion.codd"
+                      (click)="anular(devolucion)"
+                    >
+                      <svg class="row-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 6h18"></path>
+                        <path d="M8 6V4h8v2M19 6l-1 14H6L5 6"></path>
+                        <path d="M10 10v6m4-6v6"></path>
+                      </svg>
+                    </button>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="table-footer">
+        <p class="range-copy">
+          Mostrando {{ rangoDevolucionesInicio() }}–{{ rangoDevolucionesFin() }} de
+          {{ totalDevoluciones() }} devoluciones
+        </p>
+        @if (paginasDevoluciones() > 1) {
+          <nav class="pagination" aria-label="Páginas de devoluciones">
+            <button
+              type="button"
+              aria-label="Página anterior"
+              [disabled]="paginaDevoluciones() === 0"
+              (click)="irAPaginaDevoluciones(paginaDevoluciones() - 1)"
+            >
+              ‹
+            </button>
+            @for (pageNumber of paginasDevolucionesVisibles; track pageNumber) {
+              <button
+                type="button"
+                [attr.aria-current]="pageNumber === paginaDevoluciones() ? 'page' : null"
+                [class.current-page]="pageNumber === paginaDevoluciones()"
+                (click)="irAPaginaDevoluciones(pageNumber)"
+              >
+                {{ pageNumber + 1 }}
+              </button>
+            }
+            <button
+              type="button"
+              aria-label="Página siguiente"
+              [disabled]="paginaDevoluciones() + 1 >= paginasDevoluciones()"
+              (click)="irAPaginaDevoluciones(paginaDevoluciones() + 1)"
+            >
+              ›
+            </button>
+          </nav>
+        }
+      </footer>
+
+      <!-- Detalle de la devolucion elegida con el boton # -->
+      <section class="detalle-panel" aria-labelledby="detalle-devoluciones-title">
+        <div class="detalle-heading">
+          <span aria-hidden="true"></span>
+          <h2 id="detalle-devoluciones-title" class="detalle-titulo">
+            ⋮⋮ DETALLE DE DEVOLUCIONES ⋮⋮
+          </h2>
+          <span aria-hidden="true"></span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Cod.Inv.</th>
+                <th scope="col">Título Ejemplar</th>
+                <th scope="col" class="check-heading">Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (!selectedDevolucion()) {
+                <tr>
+                  <td colspan="3" class="table-message">
+                    <strong>Selecciona una devolución</strong>
+                    <span>Marca el botón # de la lista superior para ver sus ejemplares.</span>
+                  </td>
+                </tr>
+              } @else if (selectedDevolucion()!.ejemplares.length === 0) {
+                <tr>
+                  <td colspan="3" class="table-message">
+                    <strong>Sin ejemplares</strong>
+                    <span>La devolución no tiene ejemplares registrados.</span>
+                  </td>
+                </tr>
+              } @else {
+                @for (ejemplar of selectedDevolucion()!.ejemplares; track ejemplar.codinv) {
+                  <tr>
+                    <td><strong>{{ ejemplar.codinv }}</strong></td>
+                    <td>{{ ejemplar.titulo || '—' }}</td>
+                    <td class="check-cell">
+                      <input
+                        type="checkbox"
+                        checked
+                        disabled
+                        [attr.aria-label]="'Ejemplar devuelto ' + ejemplar.codinv"
+                        title="Ejemplar devuelto"
+                      />
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  } @else {
+    <!-- ============ B-13: gestion de devoluciones ============ -->
+    <section class="users-card" aria-label="Gestión de devoluciones">
+      <header class="card-heading">
+        <span class="card-heading-title">Gestión Devoluciones:</span>
+      </header>
+
+      <div class="filters">
+        <label class="type-field">
+          <span>Fecha Inicio:</span>
+          <input
+            id="devolucion-desde"
+            type="date"
+            [(ngModel)]="filtroDesde"
+            [ngModelOptions]="{ standalone: true }"
+            (change)="aplicarFechas()"
+          />
+        </label>
+
+        <label class="type-field">
+          <span>Fecha Fin:</span>
+          <input
+            id="devolucion-hasta"
+            type="date"
+            [(ngModel)]="filtroHasta"
+            [ngModelOptions]="{ standalone: true }"
+            (change)="aplicarFechas()"
+          />
+        </label>
+
+        <label class="search-field">
+          <span>Estudiante:</span>
+          <span class="search-input-wrap">
+            <input
+              id="devolucion-estudiante"
+              type="search"
+              [(ngModel)]="filtroEstudiante"
+              [ngModelOptions]="{ standalone: true }"
+              placeholder="Nombre o apellido"
+              (keydown.enter)="aplicarBusqueda()"
+            />
+            <span class="enter-hint">Enter</span>
+          </span>
+        </label>
+
+        <label class="search-field">
+          <span>Nro. Préstamo:</span>
+          <span class="search-input-wrap">
+            <input
+              id="devolucion-copp"
+              type="search"
+              inputmode="numeric"
+              [(ngModel)]="filtroCopp"
+              [ngModelOptions]="{ standalone: true }"
+              placeholder="Código del préstamo"
+              (keydown.enter)="aplicarCopp()"
+            />
+            <span class="enter-hint">Enter</span>
+          </span>
+        </label>
+
+        <fieldset class="status-filter">
+          <legend>Ejemplares</legend>
+          <label>
+            <input
+              type="radio"
+              name="devolucion-tipo"
+              [checked]="filtroTipo === 'DEVUELTOS'"
+              (change)="cambiarTipoFiltro('DEVUELTOS')"
+            />
+            <span>Devueltos</span>
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="devolucion-tipo"
+              [checked]="filtroTipo === 'PRESTADOS'"
+              (change)="cambiarTipoFiltro('PRESTADOS')"
+            />
+            <span>Prestados</span>
+          </label>
+        </fieldset>
+      </div>
+
+      @if (error()) {
+        <p class="inline-error" role="alert">{{ error() }}</p>
+      }
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" class="select-heading" title="Seleccionar préstamo">#</th>
+              <th scope="col">CodPres.</th>
+              <th scope="col">Fecha</th>
+              <th scope="col">Estudiante</th>
+              <th scope="col">F. Inicio</th>
+              <th scope="col">F. Fin</th>
+              <th scope="col">Tipo Pres.</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (isLoading()) {
+              <tr>
+                <td colspan="8" class="table-message">Cargando préstamos…</td>
+              </tr>
+            } @else if (prestamoRows().length === 0) {
+              <tr>
+                <td colspan="8" class="table-message">
+                  <strong>No se encontraron préstamos</strong>
+                  <span>Prueba con otro filtro.</span>
+                </td>
+              </tr>
+            } @else {
+              @for (prestamo of prestamoRows(); track prestamo.copp) {
+                <tr [class.row-selected]="estaSeleccionado(prestamo)">
+                  <td class="select-cell">
+                    <input
+                      type="radio"
+                      name="devolucion-prestamo"
+                      [checked]="estaSeleccionado(prestamo)"
+                      [attr.aria-label]="'Seleccionar el préstamo ' + prestamo.copp"
+                      (change)="seleccionarPrestamo(prestamo)"
+                    />
+                  </td>
+                  <td><strong>{{ prestamo.copp }}</strong></td>
+                  <td>{{ fechaVisible(prestamo.fecha) }}</td>
+                  <td>{{ prestamo.nombrePersona || prestamo.login || '—' }}</td>
+                  <td>{{ fechaVisible(prestamo.fini) }}</td>
+                  <td>{{ fechaVisible(prestamo.ffin) }}</td>
+                  <td>{{ tipoLabel(prestamo.tipopres) }}</td>
+                  <td class="estado-cell">
+                    <span
+                      class="state-symbol"
+                      [class.state-symbol-inactive]="prestamo.estado !== 1"
+                      [attr.title]="estadoLabel(prestamo)"
+                    >
+                      @if (prestamo.estado === 1) {
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path
+                            d="M7.5 10.5v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3.5Zm0 0 4.2-8.1c.5-.9 2.1-.6 2.1.6v5.2h5.1a2 2 0 0 1 1.9 2.5l-2.2 8.1a3 3 0 0 1-2.9 2.2H7.5"
+                          />
+                        </svg>
+                      } @else {
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path
+                            d="M7.5 13.5v-11H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3.5Zm0 0 4.2 8.1c.5.9 2.1.6 2.1-.6v-5.2h5.1a2 2 0 0 0 1.9-2.5l-2.2-8.1a3 3 0 0 0-2.9-2.2H7.5"
+                          />
+                        </svg>
+                      }
+                    </span>
+                    <span class="visually-hidden">{{ estadoLabel(prestamo) }}</span>
+                    @if (prestamo.vencido && prestamo.estado === 1) {
+                      <span class="badge badge-warn">Vencido</span>
+                    }
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="table-footer">
+        <p class="range-copy">
+          Mostrando {{ rangoPrestamosInicio() }}–{{ rangoPrestamosFin() }} de
+          {{ totalPrestamos() }} préstamos
+        </p>
+        @if (paginasPrestamos() > 1) {
+          <nav class="pagination" aria-label="Páginas de préstamos">
+            <button
+              type="button"
+              aria-label="Página anterior"
+              [disabled]="paginaPrestamos() === 0"
+              (click)="irAPaginaPrestamos(paginaPrestamos() - 1)"
+            >
+              «
+            </button>
+            @for (pageNumber of paginasPrestamosVisibles; track pageNumber) {
+              <button
+                type="button"
+                [attr.aria-current]="pageNumber === paginaPrestamos() ? 'page' : null"
+                [class.current-page]="pageNumber === paginaPrestamos()"
+                (click)="irAPaginaPrestamos(pageNumber)"
+              >
+                {{ pageNumber + 1 }}
+              </button>
+            }
+            <button
+              type="button"
+              aria-label="Página siguiente"
+              [disabled]="paginaPrestamos() + 1 >= paginasPrestamos()"
+              (click)="irAPaginaPrestamos(paginaPrestamos() + 1)"
+            >
+              »
+            </button>
+          </nav>
+        }
+      </footer>
+
+      <!-- Detalle del prestamo elegido con el boton # -->
+      <section class="detalle-panel" aria-labelledby="detalle-prestamo-title">
+        <div class="detalle-heading">
+          <span aria-hidden="true"></span>
+          <h2 id="detalle-prestamo-title" class="detalle-titulo">⋮⋮ DETALLE DE PRESTAMO ⋮⋮</h2>
+          <button
+            class="button button-secondary detalle-marcar"
+            type="button"
+            [disabled]="!selectedPrestamo() || isSaving()"
+            (click)="marcarTodos()"
+          >
+            Marcar pendientes
+          </button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Cod.Inv.</th>
+                <th scope="col">Título Ejemplar</th>
+                <th scope="col" class="check-heading">Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (!selectedPrestamo()) {
+                <tr>
+                  <td colspan="3" class="table-message">
+                    <strong>Selecciona un préstamo</strong>
+                    <span>Marca el botón # de la lista superior para ver sus ejemplares.</span>
+                  </td>
+                </tr>
+              } @else if (selectedPrestamo()!.ejemplares.length === 0) {
+                <tr>
+                  <td colspan="3" class="table-message">
+                    <strong>Sin ejemplares</strong>
+                    <span>El préstamo no tiene ejemplares registrados.</span>
+                  </td>
+                </tr>
+              } @else {
+                @for (ejemplar of selectedPrestamo()!.ejemplares; track ejemplar.codinv) {
+                  <tr [class.detalle-devuelto]="ejemplar.devuelto">
+                    <td><strong>{{ ejemplar.codinv }}</strong></td>
+                    <td>{{ ejemplar.titulo || '—' }}</td>
+                    <td class="check-cell">
+                      <input
+                        type="checkbox"
+                        [checked]="ejemplar.devuelto || estaMarcado(ejemplar.codinv)"
+                        [disabled]="ejemplar.devuelto || isSaving()"
+                        [attr.aria-label]="
+                          'Marcar como devuelto el ejemplar ' + ejemplar.codinv
+                        "
+                        [attr.title]="
+                          ejemplar.devuelto ? 'Ejemplar ya devuelto' : 'Marcar para devolver'
+                        "
+                        (change)="marcarEjemplar(ejemplar.codinv, $any($event.target).checked)"
+                      />
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (formError()) {
+          <p class="field-error detalle-error" role="alert">{{ formError() }}</p>
+        }
+
+        <div class="detalle-acciones">
+          <button
+            class="button button-primary"
+            type="button"
+            [disabled]="isSaving() || !selectedPrestamo() || pendientesSeleccionados === 0"
+            (click)="guardar()"
+          >
+            {{ isSaving() ? 'Guardando…' : 'Guardar Devolución' }}
+          </button>
+        </div>
+      </section>
+    </section>
+  }
+</section>
+
+<app-confirmation-dialog
+  [open]="isSaveConfirmationOpen()"
+  [message]="
+    '¿Seguro de registrar la devolución de ' +
+    pendientesSeleccionados +
+    ' ejemplar(es) del préstamo ' +
+    (selectedPrestamo()?.copp ?? '') +
+    '?'
+  "
+  acceptLabel="Registrar"
+  [busy]="isSaving()"
+  (accepted)="confirmarGuardado()"
+  (canceled)="cancelarConfirmacion()"
+/>
+
+<app-confirmation-dialog
+  [open]="confirmation() !== null"
+  [message]="confirmation()?.mensaje ?? ''"
+  [busy]="isAnulling()"
+  (accepted)="confirmarOperacion()"
+  (canceled)="cancelarOperacion()"
+/>
+
+<app-success-dialog
+  [open]="isSuccessDialogOpen()"
+  [message]="successText()"
+  (closed)="cerrarExito()"
+/>

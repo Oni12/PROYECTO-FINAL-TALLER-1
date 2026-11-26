@@ -1,0 +1,175 @@
+@import '../../../shared/styles/crud-page.css';
+
+:host {
+  display: block;
+  min-height: 100%;
+  color: var(--text);
+}
+
+/* Las dos listas ocupan exactamente el mismo ancho. */
+.asignacion-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.panel {
+  padding: 20px;
+}
+
+.panel-title {
+  margin: 0 0 16px;
+  color: var(--primary);
+  font-size: 1.15rem;
+  text-align: center;
+}
+
+/* Filtro y radios van sobre la tabla, sin banda de fondo. */
+.panel-filters {
+  min-height: 0;
+  flex-wrap: wrap;
+  row-gap: 10px;
+  margin-bottom: 12px;
+  padding: 0;
+  border-bottom: 0;
+  background: transparent;
+}
+
+.panel-filters .search-field {
+  width: min(100%, 260px);
+}
+
+/* Radios en dos filas como el documento: SI asignados arriba a la derecha,
+   Todos y NO Asignados en la fila de abajo. */
+.assignment-status {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 18px;
+  align-self: end;
+  align-items: center;
+  justify-items: start;
+  margin: 0 0 4px auto;
+}
+
+.assignment-status legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.assignment-status .opt-si {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.assignment-status .opt-todos {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.assignment-status .opt-no {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+/* Tabla de cada lista (# + nombre). */
+.assignment-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.assignment-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.assignment-table th {
+  height: 38px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--primary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.assignment-table td {
+  height: 44px;
+  padding: 6px 12px;
+  border-bottom: 1px solid #eef2f7;
+  font-size: 0.85rem;
+}
+
+.assignment-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.assignment-table .table-message {
+  height: 120px;
+  text-align: center;
+}
+
+.pick-col {
+  width: 44px;
+  min-width: 44px;
+  text-align: center;
+}
+
+.pick-row {
+  cursor: pointer;
+}
+
+.pick-row:hover {
+  background: #f7fafd;
+}
+
+.row-selected {
+  background: #eef4fa;
+}
+
+.row-selected:hover {
+  background: #e9f1fa;
+}
+
+.row-busy {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.row-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.row-copy strong {
+  overflow-wrap: anywhere;
+}
+
+.row-copy small {
+  color: var(--muted, #667085);
+  font-size: 0.76rem;
+}
+
+/* Paginador centrado bajo cada lista. */
+.assignment-footer {
+  min-height: 0;
+  justify-content: center;
+  padding: 12px 0 0;
+  border-top: 0;
+}
+
+@media (max-width: 900px) {
+  .asignacion-grid {
+    grid-template-columns: 1fr;
+  }
+}

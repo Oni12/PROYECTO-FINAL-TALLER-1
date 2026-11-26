@@ -1,0 +1,13 @@
+{
+  "name": "jev-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pagina local para preguntar a Jev (TypeSafe) a traves de OpenRouter",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

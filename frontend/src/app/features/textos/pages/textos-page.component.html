@@ -1,0 +1,455 @@
+<section class="users-page" aria-labelledby="textos-title">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">GESTIÓN DE INVENTARIO</p>
+      <h1 id="textos-title">Gestión Textos</h1>
+    </div>
+  </header>
+
+  <section class="users-card" aria-label="Listado de textos">
+    <header class="card-heading">
+      <span class="card-heading-title">Gestión Textos:</span>
+      <button class="button button-primary new-texto-button" type="button" (click)="abrirNuevo()">
+        <span class="plus-icon" aria-hidden="true">＋</span>
+        Nuevo Texto
+      </button>
+    </header>
+
+    <div class="filters">
+      <label class="search-field">
+        <span>Filtro:</span>
+        <span class="search-input-wrap">
+          <input
+            id="texto-search"
+            type="search"
+            [(ngModel)]="filtro"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="Título o autor"
+            (keydown.enter)="aplicarBusqueda()"
+          />
+          <span class="enter-hint">Enter</span>
+        </span>
+      </label>
+
+      <label class="type-field">
+        <span>Editorial:</span>
+        <select
+          id="texto-editorial"
+          [(ngModel)]="codeFiltro"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="aplicarFiltros()"
+        >
+          <option [ngValue]="null">Todas</option>
+          @for (editorial of editoriales; track editorial.code) {
+            <option [ngValue]="editorial.code">{{ editorial.nombre }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="type-field">
+        <span>Áreas:</span>
+        <select
+          id="texto-area"
+          [(ngModel)]="codaFiltro"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="aplicarFiltros()"
+        >
+          <option [ngValue]="null">Todas</option>
+          @for (area of areas; track area.coda) {
+            <option [ngValue]="area.coda">{{ area.nombre }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="type-field">
+        <span>Tipos:</span>
+        <select
+          id="texto-tipo"
+          [(ngModel)]="codtipoFiltro"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="aplicarFiltros()"
+        >
+          <option [ngValue]="null">Todos</option>
+          @for (tipo of tipos; track tipo.codtipo) {
+            <option [ngValue]="tipo.codtipo">{{ tipo.nombre }}</option>
+          }
+        </select>
+      </label>
+
+      <fieldset class="status-filter">
+        <legend>Estado</legend>
+        <label>
+          <input type="radio" name="texto-status" [checked]="estadoFiltro === 'ACTIVOS'" (change)="cambiarEstadoFiltro('ACTIVOS')" />
+          <span>Activos</span>
+        </label>
+        <label>
+          <input type="radio" name="texto-status" [checked]="estadoFiltro === 'BAJAS'" (change)="cambiarEstadoFiltro('BAJAS')" />
+          <span>Bajas</span>
+        </label>
+        <label>
+          <input type="radio" name="texto-status" [checked]="estadoFiltro === 'TODOS'" (change)="cambiarEstadoFiltro('TODOS')" />
+          <span>Todos</span>
+        </label>
+      </fieldset>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Título</th>
+            <th scope="col">Área</th>
+            <th scope="col">Editorial</th>
+            <th scope="col">Tipos</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="action-heading" title="Modificar">M</th>
+            <th scope="col" class="action-heading" title="Dar de baja">B</th>
+            <th scope="col" class="action-heading" title="Habilitar">H</th>
+            <th scope="col" class="action-heading" title="Ver o imprimir">V</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (isLoading()) {
+            <tr>
+              <td colspan="9" class="table-message">Cargando textos…</td>
+            </tr>
+          } @else if (rows().length === 0) {
+            <tr>
+              <td colspan="9" class="table-message">
+                <strong>No se encontraron textos</strong>
+                <span>Prueba con otro título o cambia los filtros.</span>
+              </td>
+            </tr>
+          } @else {
+            @for (texto of rows(); track texto.codt) {
+              <tr>
+                <td>
+                  <div class="person-name">
+                    <strong>{{ texto.titulo }}</strong>
+                    @if (texto.isbn) {
+                      <span>ISBN {{ texto.isbn }}</span>
+                    }
+                  </div>
+                </td>
+                <td>{{ texto.areaNombre }}</td>
+                <td>{{ texto.editorialNombre }}</td>
+                <td>{{ tiposTexto(texto) }}</td>
+                <td>
+                  <span
+                    class="state-symbol"
+                    [class.state-symbol-inactive]="texto.estado !== 1"
+                    [attr.title]="texto.estado === 1 ? 'Activo' : 'De baja'"
+                  >
+                    @if (texto.estado === 1) {
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7.5 10.5v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3.5Zm0 0 4.2-8.1c.5-.9 2.1-.6 2.1.6v5.2h5.1a2 2 0 0 1 1.9 2.5l-2.2 8.1a3 3 0 0 1-2.9 2.2H7.5" />
+                      </svg>
+                    } @else {
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7.5 13.5v-11H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3.5Zm0 0 4.2 8.1c.5.9 2.1.6 2.1-.6v-5.2h5.1a2 2 0 0 0 1.9-2.5l-2.2-8.1a3 3 0 0 0-2.9-2.2H7.5" />
+                      </svg>
+                    }
+                  </span>
+                  <span class="visually-hidden">{{ texto.estado === 1 ? 'Activo' : 'De baja' }}</span>
+                </td>
+                <td class="action-cell">
+                  <button
+                    class="icon-button"
+                    type="button"
+                    [attr.aria-label]="'M: Modificar el texto ' + texto.titulo"
+                    title="M: Modificar"
+                    (click)="abrirEdicion(texto)"
+                  >
+                    <svg class="row-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 20h9"></path>
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+                    </svg>
+                  </button>
+                </td>
+                <td class="action-cell">
+                  <button
+                    class="icon-button icon-button-danger"
+                    type="button"
+                    [disabled]="texto.estado !== 1 || isStatusSaving()"
+                    [attr.aria-label]="'B: Dar de baja el texto ' + texto.titulo"
+                    title="B: Dar de baja"
+                    (click)="darDeBaja(texto)"
+                  >
+                    <svg class="row-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M3 6h18"></path>
+                      <path d="M8 6V4h8v2M19 6l-1 14H6L5 6"></path>
+                      <path d="M10 10v6m4-6v6"></path>
+                    </svg>
+                  </button>
+                </td>
+                <td class="action-cell">
+                  <button
+                    class="icon-button icon-button-positive"
+                    type="button"
+                    [disabled]="texto.estado === 1 || isStatusSaving()"
+                    [attr.aria-label]="'H: Habilitar el texto ' + texto.titulo"
+                    title="H: Habilitar"
+                    (click)="habilitar(texto)"
+                  >
+                    <svg class="row-icon row-icon-habilitar" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M20 10.5a8 8 0 1 0 1.6 5"></path>
+                      <path d="M20 4v7h-7"></path>
+                    </svg>
+                  </button>
+                </td>
+                <td class="action-cell">
+                  <button
+                    class="icon-button"
+                    type="button"
+                    [attr.aria-label]="'V: Ver e imprimir datos de ' + texto.titulo"
+                    title="V: Ver o imprimir"
+                    (click)="imprimir(texto)"
+                  >
+                    <svg class="row-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                      <path d="M6 14h12v7H6zM18 12h.01"></path>
+                    </svg>
+                  </button>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="table-footer">
+      <p class="range-copy">Mostrando {{ rangoInicio() }}–{{ rangoFin() }} de {{ total() }} textos</p>
+      @if (pageCount() > 1) {
+        <nav class="pagination" aria-label="Páginas de textos">
+          <button type="button" aria-label="Página anterior" [disabled]="page() === 0" (click)="irAPagina(page() - 1)">«</button>
+          @for (pageNumber of paginasVisibles; track pageNumber) {
+            <button
+              type="button"
+              [attr.aria-current]="pageNumber === page() ? 'page' : null"
+              [class.current-page]="pageNumber === page()"
+              (click)="irAPagina(pageNumber)"
+            >{{ pageNumber + 1 }}</button>
+          }
+          <button type="button" aria-label="Página siguiente" [disabled]="page() + 1 >= pageCount()" (click)="irAPagina(page() + 1)">»</button>
+        </nav>
+      }
+    </footer>
+  </section>
+</section>
+
+@if (isDialogOpen()) {
+  <div class="dialog-backdrop" (click)="cerrarDialogo()">
+    <section class="person-dialog texto-dialog" role="dialog" aria-modal="true" aria-labelledby="texto-dialog-title" (click)="$event.stopPropagation()">
+      <header class="dialog-header">
+        <h2 id="texto-dialog-title">{{ editando ? 'Modificar datos del texto ..' : 'Adicionar Nuevo Texto ..' }}</h2>
+        <button class="close-button" type="button" aria-label="Cerrar ventana" (click)="cerrarDialogo()">×</button>
+      </header>
+
+      <form class="texto-form" (ngSubmit)="guardar()">
+        <label class="texto-fila">
+          <span>Título</span>
+          <input name="titulo" [(ngModel)]="formulario.titulo" maxlength="150" required autocomplete="off" />
+        </label>
+
+        <div class="texto-fila-doble">
+          <label class="texto-campo">
+            <span>ISBN</span>
+            <input name="isbn" [(ngModel)]="formulario.isbn" maxlength="20" autocomplete="off" />
+          </label>
+
+          <label class="texto-campo">
+            <span>Edición:</span>
+            <input name="edicion" type="number" min="1" [(ngModel)]="formulario.edicion" />
+          </label>
+        </div>
+
+        <div class="texto-fila-doble">
+          <label class="texto-campo">
+            <span>Fecha Pub.</span>
+            <input name="fechapub" type="date" [(ngModel)]="formulario.fechapub" />
+          </label>
+
+          <label class="texto-campo">
+            <span>Área:</span>
+            <select name="coda" [(ngModel)]="formulario.coda" required>
+              <option [ngValue]="null">Áreas ..</option>
+              @for (area of areas; track area.coda) {
+                <option [ngValue]="area.coda">{{ area.nombre }}</option>
+              }
+            </select>
+          </label>
+        </div>
+
+        <div class="texto-fila-doble">
+          <label class="texto-campo">
+            <span>Editorial:</span>
+            <select name="code" [(ngModel)]="formulario.code" required>
+              <option [ngValue]="null">Editoriales ..</option>
+              @for (editorial of editoriales; track editorial.code) {
+                <option [ngValue]="editorial.code">{{ editorial.nombre }}</option>
+              }
+            </select>
+          </label>
+
+          <div class="texto-campo tipo-campo">
+            <span>Tipo:</span>
+            <div class="tipo-radios">
+              @for (tipo of tipos; track tipo.codtipo) {
+                <label>
+                  <input
+                    type="radio"
+                    name="tipo-texto"
+                    [checked]="tipoCodtipo === tipo.codtipo"
+                    (change)="seleccionarTipo(tipo.codtipo)"
+                  />
+                  {{ tipo.nombre }}
+                </label>
+              } @empty {
+                <span class="empty-inline">No hay tipos registrados.</span>
+              }
+            </div>
+          </div>
+        </div>
+
+        @if (esDigitalSeleccionado() && tipoCodtipo !== null) {
+          <div class="texto-fila documento-fila">
+            <span>Documento Digital:</span>
+            <div class="documento-control">
+              <input
+                type="text"
+                maxlength="200"
+                placeholder="Nombre del documento digital"
+                [value]="documentos[tipoCodtipo] ?? ''"
+                (input)="cambiarDocumento(tipoCodtipo, $any($event.target).value)"
+              />
+              <label class="browse-button">
+                Browse
+                <input
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  (change)="seleccionarArchivo(tipoCodtipo, $event)"
+                />
+              </label>
+            </div>
+          </div>
+        }
+
+        <label class="texto-fila texto-resumen">
+          <span>Resumen:</span>
+          <textarea name="resumen" [(ngModel)]="formulario.resumen" maxlength="1000"></textarea>
+        </label>
+
+        <section class="autores-box" aria-label="Autores del texto">
+          <header class="autores-header">
+            <strong>Autores</strong>
+          </header>
+          <ul class="autores-lista">
+            @for (autor of autoresElegidos; track autor.coda) {
+              <li>
+                <button
+                  type="button"
+                  class="autor-item"
+                  [class.autor-item-activo]="autorResaltado === autor.coda"
+                  (click)="seleccionarAutorLista(autor.coda)"
+                >
+                  {{ autor.nombreCompleto }}
+                </button>
+              </li>
+            } @empty {
+              <li class="autores-vacio">Sin autores asignados</li>
+            }
+          </ul>
+          <footer class="autores-acciones">
+            <div class="autor-picker">
+              <button
+                type="button"
+                class="autor-add"
+                title="Agregar autor"
+                [disabled]="autoresDisponibles.length === 0"
+                (click)="mostrarPickerAutor()"
+              >＋</button>
+              @if (pickerAutorVisible) {
+                <select
+                  [(ngModel)]="autorParaAgregar"
+                  [ngModelOptions]="{ standalone: true }"
+                  aria-label="Autor para agregar"
+                  (ngModelChange)="agregarAutor()"
+                >
+                  <option [ngValue]="null">Selecciona un autor</option>
+                  @for (autor of autoresDisponibles; track autor.coda) {
+                    <option [ngValue]="autor.coda">{{ autor.nombreCompleto }}</option>
+                  }
+                </select>
+              }
+            </div>
+            <button
+              type="button"
+              class="autor-remove"
+              title="Eliminar autor seleccionado"
+              [disabled]="autorResaltado === null"
+              (click)="quitarAutorResaltado()"
+            >×</button>
+          </footer>
+        </section>
+
+        @if (formError()) {
+          <p class="inline-error" role="alert">{{ formError() }}</p>
+        }
+
+        <footer class="dialog-actions texto-acciones">
+          <button class="button button-primary" type="submit" [disabled]="isSaving()">Guardar</button>
+          <button class="button button-secondary" type="button" [disabled]="isSaving()" (click)="cerrarDialogo()">Cancelar</button>
+        </footer>
+      </form>
+    </section>
+  </div>
+}
+
+<app-confirmation-dialog
+  [open]="isSaveConfirmationOpen()"
+  [message]="editando ? '¿Seguro de modificar los datos del texto?' : '¿Seguro que desea agregar un nuevo texto?'"
+  acceptLabel="Aceptar"
+  cancelLabel="Cancelar"
+  [busy]="isSaving()"
+  (accepted)="confirmarGuardado()"
+  (canceled)="cancelarConfirmacion()"
+/>
+
+<app-confirmation-dialog
+  [open]="confirmation() !== null"
+  [message]="confirmation()?.mensaje ?? ''"
+  acceptLabel="Aceptar"
+  cancelLabel="Cancelar"
+  [busy]="isStatusSaving()"
+  (accepted)="confirmarOperacion()"
+  (canceled)="cancelarOperacion()"
+/>
+
+<app-success-dialog
+  [open]="isSuccessDialogOpen()"
+  [message]="successText()"
+  (closed)="cerrarExito()"
+/>
+
+@if (printableTexto(); as texto) {
+  <article class="print-view">
+    <header>
+      <p>Biblioteca</p>
+      <h1>Datos del texto</h1>
+    </header>
+    <h2>{{ texto.titulo }}</h2>
+    <dl>
+      <div><dt>Área</dt><dd>{{ texto.areaNombre }}</dd></div>
+      <div><dt>Editorial</dt><dd>{{ texto.editorialNombre }}</dd></div>
+      <div><dt>Tipos</dt><dd>{{ tiposTexto(texto) }}</dd></div>
+      <div><dt>Estado</dt><dd>{{ texto.estado === 1 ? 'Activo' : 'De baja' }}</dd></div>
+      <div><dt>Autores</dt><dd>{{ autoresTexto(texto) }}</dd></div>
+      <div><dt>ISBN</dt><dd>{{ texto.isbn || 'No registrado' }}</dd></div>
+      <div><dt>Edición</dt><dd>{{ texto.edicion ?? 'No registrada' }}</dd></div>
+      <div><dt>Fecha de publicación</dt><dd>{{ fechaVisible(texto.fechapub) }}</dd></div>
+      <div><dt>Resumen</dt><dd>{{ texto.resumen || 'Sin resumen' }}</dd></div>
+    </dl>
+    <p class="print-date">Emitido: {{ today }}</p>
+  </article>
+}

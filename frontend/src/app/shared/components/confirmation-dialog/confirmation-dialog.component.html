@@ -1,0 +1,25 @@
+@if (open) {
+  <div class="confirmation-backdrop" [class.confirmation-backdrop-person-status]="variant === 'person-status'" (click)="cancel()">
+    <section
+      class="confirmation-dialog"
+      [class.confirmation-dialog-person-status]="variant === 'person-status'"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="confirmation-message"
+      [attr.aria-busy]="busy"
+      tabindex="-1"
+      (click)="$event.stopPropagation()"
+      (keydown.escape)="cancel()"
+    >
+      <p id="confirmation-message">{{ message }}</p>
+      <footer class="confirmation-actions" [class.confirmation-actions-person-status]="variant === 'person-status'">
+        <button class="confirmation-button" [class.confirmation-button-person-status]="variant === 'person-status'" type="button" [disabled]="busy" autofocus (click)="accept()">
+          {{ acceptLabel }}
+        </button>
+        <button class="confirmation-button" [class.confirmation-button-person-status]="variant === 'person-status'" type="button" [disabled]="busy" (click)="cancel()">
+          {{ cancelLabel }}
+        </button>
+      </footer>
+    </section>
+  </div>
+}

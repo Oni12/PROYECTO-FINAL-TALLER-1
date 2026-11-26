@@ -1,0 +1,73 @@
+-- Carga interactiva y local de datos reales para una persona pendiente.
+-- Ejecutar una vez por cada CODPER que aparezca en la consulta del README.
+\set ON_ERROR_STOP on
+\prompt 'CODPER de la persona pendiente: ' codper
+
+SELECT EXISTS (
+  SELECT 1
+  FROM personas p
+  LEFT JOIN datos d ON d.codper = p.codper
+  WHERE p.codper = :'codper'::INTEGER
+    AND (p.genero IS NULL OR p.tipoper IS NULL OR d.ci IS NULL)
+)::TEXT AS persona_pendiente
+\gset
+\if :persona_pendiente
+\else
+  \echo 'Ese CODPER no existe o ya tiene completos sus datos; no se modifico nada.'
+  \quit
+\endif
+
+SELECT EXISTS (
+  SELECT 1 FROM datos WHERE codper = :'codper'::INTEGER
+)::TEXT AS ci_existente
+\gset
+\if :ci_existente
+  \echo 'DATOS.CI ya existe y se conservara.'
+  \set ci 0
+\else
+  \prompt 'CI real (entero positivo): ' ci
+  SELECT CASE
+           WHEN BTRIM(:'ci') ~ '^[0-9]{1,10}$' THEN
+             CASE WHEN BTRIM(:'ci')::NUMERIC BETWEEN 1 AND 2147483647
+               THEN 'true' ELSE 'false' END
+           ELSE 'false'
+         END AS ci_valida
+  \gset
+  \if :ci_valida
+  \else
+    \echo 'La CI debe ser un entero positivo dentro del rango de INTEGER.'
+    \quit
+  \endif
+\endif
+
+\prompt 'GENERO (F/M): ' genero
+\prompt 'TIPOPER (A/P): ' tipoper
+SELECT (UPPER(BTRIM(:'genero')) IN ('F', 'M'))::TEXT AS genero_valido,
+       (UPPER(BTRIM(:'tipoper')) IN ('A', 'P'))::TEXT AS tipo_valido
+\gset
+\if :genero_valido
+\else
+  \echo 'GENERO debe ser F o M.'
+  \quit
+\endif
+\if :tipo_valido
+\else
+  \echo 'TIPOPER debe ser A o P.'
+  \quit
+\endif
+
+BEGIN;
+
+UPDATE personas
+SET genero = COALESCE(genero, UPPER(BTRIM(:'genero'))),
+    tipoper = COALESCE(tipoper, UPPER(BTRIM(:'tipoper')))
+WHERE codper = :'codper'::INTEGER;
+
+INSERT INTO datos (ci, codper)
+SELECT :'ci'::INTEGER, :'codper'::INTEGER
+WHERE NOT EXISTS (
+  SELECT 1 FROM datos WHERE codper = :'codper'::INTEGER
+);
+
+COMMIT;
+\echo 'Datos guardados. Repite por cada CODPER pendiente y ejecuta la migracion 003 cuando no queden filas.'

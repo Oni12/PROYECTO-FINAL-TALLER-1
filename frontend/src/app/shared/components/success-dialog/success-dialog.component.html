@@ -1,0 +1,23 @@
+@if (open) {
+  <div class="success-backdrop" (click)="close()">
+    <section
+      class="success-dialog"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="success-dialog-title"
+      aria-describedby="success-dialog-message"
+      tabindex="-1"
+      (click)="$event.stopPropagation()"
+      (keydown.escape)="close()"
+    >
+      <span class="success-icon" aria-hidden="true">✓</span>
+      <h2 id="success-dialog-title">{{ title }}</h2>
+      <p id="success-dialog-message">{{ message }}</p>
+      <footer class="success-actions">
+        <button class="success-button" type="button" autofocus (click)="close()">
+          {{ acceptLabel }}
+        </button>
+      </footer>
+    </section>
+  </div>
+}

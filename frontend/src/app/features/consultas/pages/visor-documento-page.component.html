@@ -1,0 +1,43 @@
+<section class="users-page" aria-labelledby="visor-title">
+  <header class="page-heading">
+    <div>
+      <h1 id="visor-title">Visualizar un Ejemplar</h1>
+    </div>
+    <a class="button button-secondary" routerLink="/busquedas">Volver a búsquedas</a>
+  </header>
+
+  <section class="users-card visor-panel" aria-label="Vista ejemplar">
+    <h2 class="visor-heading">Vista Ejemplar:</h2>
+
+    <div class="visor-frame">
+      @if (cargando()) {
+        <p class="visor-mensaje">Cargando documento…</p>
+      } @else if (error()) {
+        <p class="visor-mensaje visor-mensaje-error" role="alert">{{ error() }}</p>
+      } @else if (urlSegura(); as documento) {
+        @if (esImagen()) {
+          <img [src]="documento" [alt]="titulo() || nombre()" />
+        } @else {
+          <iframe [src]="documento" [title]="titulo() || nombre()"></iframe>
+        }
+      }
+    </div>
+
+    @if (externo() && url(); as enlace) {
+      <a class="visor-abrir" [href]="enlace" target="_blank" rel="noopener">
+        Abrir el documento en otra pestaña
+      </a>
+    }
+
+    @if (titulo()) {
+      <div class="visor-origen">
+        <p class="visor-origen-title">{{ titulo() }}</p>
+        <p class="visor-origen-meta">
+          [{{ autores() || 'Sin autor' }}, {{ editorial() || 'Sin editorial' }},
+          {{ fecha() || 'Sin fecha' }}, {{ area() || 'Sin área' }},
+          {{ tipoNombre() || 'Sin tipo' }}]
+        </p>
+      </div>
+    }
+  </section>
+</section>

@@ -1,0 +1,431 @@
+<section class="users-page" aria-labelledby="ejemplares-title">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">GESTIÓN DE INVENTARIO</p>
+      <h1 id="ejemplares-title">Gestión Ejemplares</h1>
+    </div>
+  </header>
+
+  <section class="users-card" aria-label="Gestión de ejemplares">
+    <header class="card-heading">
+      <span class="card-heading-title">Gestión Ejemplares:</span>
+    </header>
+
+    <!-- Maestro: textos -->
+    <div class="filters">
+      <label class="search-field">
+        <span>Filtro:</span>
+        <span class="search-input-wrap">
+          <input
+            id="texto-search"
+            type="search"
+            [(ngModel)]="filtroTextos"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="Título o autor"
+            (keydown.enter)="aplicarBusquedaTextos()"
+          />
+          <span class="enter-hint">Enter</span>
+        </span>
+      </label>
+
+      <label class="type-field">
+        <span>Editorial:</span>
+        <select
+          id="ejemplar-editorial"
+          [(ngModel)]="codeFiltro"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="aplicarFiltrosTextos()"
+        >
+          <option [ngValue]="null">Todas</option>
+          @for (editorial of editoriales; track editorial.code) {
+            <option [ngValue]="editorial.code">{{ editorial.nombre }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="type-field">
+        <span>Áreas:</span>
+        <select
+          id="ejemplar-area"
+          [(ngModel)]="codaFiltro"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="aplicarFiltrosTextos()"
+        >
+          <option [ngValue]="null">Todas</option>
+          @for (area of areas; track area.coda) {
+            <option [ngValue]="area.coda">{{ area.nombre }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="type-field">
+        <span>Tipos:</span>
+        <select
+          id="ejemplar-tipo"
+          [(ngModel)]="codtipoFiltro"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="aplicarFiltrosTextos()"
+        >
+          <option [ngValue]="null">Todos</option>
+          @for (tipo of tipos; track tipo.codtipo) {
+            <option [ngValue]="tipo.codtipo">{{ tipo.nombre }}</option>
+          }
+        </select>
+      </label>
+
+      <fieldset class="status-filter">
+        <legend>Estado</legend>
+        <label>
+          <input type="radio" name="texto-estado" [checked]="estadoTextoFiltro === 'ACTIVOS'" (change)="cambiarEstadoTextoFiltro('ACTIVOS')" />
+          <span>Activos</span>
+        </label>
+        <label>
+          <input type="radio" name="texto-estado" [checked]="estadoTextoFiltro === 'BAJAS'" (change)="cambiarEstadoTextoFiltro('BAJAS')" />
+          <span>Bajas</span>
+        </label>
+        <label>
+          <input type="radio" name="texto-estado" [checked]="estadoTextoFiltro === 'TODOS'" (change)="cambiarEstadoTextoFiltro('TODOS')" />
+          <span>Todos</span>
+        </label>
+      </fieldset>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" class="select-heading" title="Seleccionar texto">#</th>
+            <th scope="col">Título</th>
+            <th scope="col">Área</th>
+            <th scope="col">Editorial</th>
+            <th scope="col">Tipos</th>
+            <th scope="col">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (isLoadingTextos()) {
+            <tr>
+              <td colspan="6" class="table-message">Cargando textos…</td>
+            </tr>
+          } @else if (textosRows().length === 0) {
+            <tr>
+              <td colspan="6" class="table-message">
+                <strong>No se encontraron textos</strong>
+                <span>Prueba con otro título o cambia los filtros.</span>
+              </td>
+            </tr>
+          } @else {
+            @for (texto of textosRows(); track texto.codt) {
+              <tr [class.row-selected]="textoSeleccionado?.codt === texto.codt">
+                <td class="select-cell">
+                  <input
+                    type="radio"
+                    name="texto-seleccionado"
+                    [checked]="textoSeleccionado?.codt === texto.codt"
+                    [attr.aria-label]="'Seleccionar el texto ' + texto.titulo"
+                    (change)="seleccionarTexto(texto)"
+                  />
+                </td>
+                <td><strong>{{ texto.titulo }}</strong></td>
+                <td>{{ texto.areaNombre }}</td>
+                <td>{{ texto.editorialNombre }}</td>
+                <td>{{ tiposTexto(texto) }}</td>
+                <td>
+                  <span
+                    class="state-symbol"
+                    [class.state-symbol-inactive]="texto.estado !== 1"
+                    [attr.title]="texto.estado === 1 ? 'Activo' : 'De baja'"
+                  >
+                    @if (texto.estado === 1) {
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7.5 10.5v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3.5Zm0 0 4.2-8.1c.5-.9 2.1-.6 2.1.6v5.2h5.1a2 2 0 0 1 1.9 2.5l-2.2 8.1a3 3 0 0 1-2.9 2.2H7.5" />
+                      </svg>
+                    } @else {
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7.5 13.5v-11H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3.5Zm0 0 4.2 8.1c.5.9 2.1.6 2.1-.6v-5.2h5.1a2 2 0 0 0 1.9-2.5l-2.2-8.1a3 3 0 0 0-2.9-2.2H7.5" />
+                      </svg>
+                    }
+                  </span>
+                  <span class="visually-hidden">{{ texto.estado === 1 ? 'Activo' : 'De baja' }}</span>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="table-footer">
+      <p class="range-copy">Mostrando {{ rangoInicioTextos() }}–{{ rangoFinTextos() }} de {{ textosTotal() }} textos</p>
+      @if (textosPageCount() > 1) {
+        <nav class="pagination" aria-label="Páginas de textos">
+          <button type="button" aria-label="Página anterior" [disabled]="textosPage() === 0" (click)="irAPaginaTextos(textosPage() - 1)">«</button>
+          @for (pageNumber of paginasTextos; track pageNumber) {
+            <button
+              type="button"
+              [attr.aria-current]="pageNumber === textosPage() ? 'page' : null"
+              [class.current-page]="pageNumber === textosPage()"
+              (click)="irAPaginaTextos(pageNumber)"
+            >{{ pageNumber + 1 }}</button>
+          }
+          <button type="button" aria-label="Página siguiente" [disabled]="textosPage() + 1 >= textosPageCount()" (click)="irAPaginaTextos(textosPage() + 1)">»</button>
+        </nav>
+      }
+    </footer>
+
+    <!-- Detalle: ejemplares del texto seleccionado -->
+    <section class="detalle-ejemplares" aria-labelledby="detalle-ejemplares-title">
+      <h2 id="detalle-ejemplares-title" class="detalle-titulo">⋮⋮ DETALLE DE EJEMPLARES ⋮⋮</h2>
+
+      <div class="detalle-toolbar">
+        <fieldset class="status-filter detalle-status">
+          <legend>Estado</legend>
+          <label>
+            <input
+              type="radio"
+              name="ejemplar-estado"
+              [checked]="estadoDetalle === 'ACTIVOS'"
+              [disabled]="!textoSeleccionado"
+              (change)="cambiarEstadoDetalle('ACTIVOS')"
+            />
+            <span>Activos</span>
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="ejemplar-estado"
+              [checked]="estadoDetalle === 'BAJAS'"
+              [disabled]="!textoSeleccionado"
+              (change)="cambiarEstadoDetalle('BAJAS')"
+            />
+            <span>Bajas</span>
+          </label>
+        </fieldset>
+
+        @if (textoSeleccionado) {
+          <p class="detalle-contexto">
+            Texto: <strong>{{ textoSeleccionado.titulo }}</strong>
+          </p>
+        }
+
+        <button
+          class="button button-primary detalle-nuevo"
+          type="button"
+          [disabled]="!textoSeleccionado"
+          (click)="abrirNuevo()"
+        >
+          <span class="plus-icon" aria-hidden="true">＋</span>
+          Nuevo Ejemplar
+        </button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Codinv.</th>
+              <th scope="col">Disponible</th>
+              <th scope="col">Estado</th>
+              <th scope="col" class="action-heading" title="Modificar">M</th>
+              <th scope="col" class="action-heading" title="Dar de baja">B</th>
+              <th scope="col" class="action-heading" title="Habilitar">H</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (!textoSeleccionado) {
+              <tr>
+                <td colspan="6" class="table-message">
+                  <strong>Selecciona un texto</strong>
+                  <span>Marca el botón # de la lista superior para habilitar sus ejemplares.</span>
+                </td>
+              </tr>
+            } @else if (isLoading()) {
+              <tr>
+                <td colspan="6" class="table-message">Cargando ejemplares…</td>
+              </tr>
+            } @else if (rows().length === 0) {
+              <tr>
+                <td colspan="6" class="table-message">
+                  <strong>No hay ejemplares {{ estadoDetalle === 'ACTIVOS' ? 'activos' : 'de baja' }}</strong>
+                  <span>Cambia el estado o agrega un nuevo ejemplar.</span>
+                </td>
+              </tr>
+            } @else {
+              @for (ejemplar of rows(); track ejemplar.codinv) {
+                <tr>
+                  <td><strong>{{ ejemplar.codinv }}</strong></td>
+                  <td>
+                    <span
+                      class="badge"
+                      [class.badge-ok]="ejemplar.disponible"
+                      [class.badge-off]="!ejemplar.disponible"
+                    >
+                      {{ disponibleLabel(ejemplar) }}
+                    </span>
+                  </td>
+                  <td>
+                    <span
+                      class="state-symbol"
+                      [class.state-symbol-inactive]="ejemplar.estado !== 1"
+                      [attr.title]="ejemplar.estado === 1 ? 'Activo' : 'De baja'"
+                    >
+                      @if (ejemplar.estado === 1) {
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M7.5 10.5v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3.5Zm0 0 4.2-8.1c.5-.9 2.1-.6 2.1.6v5.2h5.1a2 2 0 0 1 1.9 2.5l-2.2 8.1a3 3 0 0 1-2.9 2.2H7.5" />
+                        </svg>
+                      } @else {
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M7.5 13.5v-11H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3.5Zm0 0 4.2 8.1c.5.9 2.1.6 2.1-.6v-5.2h5.1a2 2 0 0 0 1.9-2.5l-2.2-8.1a3 3 0 0 0-2.9-2.2H7.5" />
+                        </svg>
+                      }
+                    </span>
+                    <span class="visually-hidden">{{ ejemplar.estado === 1 ? 'Activo' : 'De baja' }}</span>
+                  </td>
+                  <td class="action-cell">
+                    <button
+                      class="icon-button"
+                      type="button"
+                      [attr.aria-label]="'M: Modificar el ejemplar ' + ejemplar.codinv"
+                      title="M: Modificar"
+                      (click)="abrirEdicion(ejemplar)"
+                    >
+                      <svg class="row-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+                      </svg>
+                    </button>
+                  </td>
+                  <td class="action-cell">
+                    <button
+                      class="icon-button icon-button-danger"
+                      type="button"
+                      [disabled]="ejemplar.estado !== 1 || isStatusSaving()"
+                      [attr.aria-label]="'B: Dar de baja el ejemplar ' + ejemplar.codinv"
+                      title="B: Dar de baja"
+                      (click)="cambiarEstado(ejemplar, false)"
+                    >
+                      <svg class="row-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 6h18"></path>
+                        <path d="M8 6V4h8v2M19 6l-1 14H6L5 6"></path>
+                        <path d="M10 10v6m4-6v6"></path>
+                      </svg>
+                    </button>
+                  </td>
+                  <td class="action-cell">
+                    <button
+                      class="icon-button icon-button-positive"
+                      type="button"
+                      [disabled]="ejemplar.estado === 1 || isStatusSaving()"
+                      [attr.aria-label]="'H: Habilitar el ejemplar ' + ejemplar.codinv"
+                      title="H: Habilitar"
+                      (click)="cambiarEstado(ejemplar, true)"
+                    >
+                      <svg class="row-icon row-icon-habilitar" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20 10.5a8 8 0 1 0 1.6 5"></path>
+                        <path d="M20 4v7h-7"></path>
+                      </svg>
+                    </button>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="table-footer">
+        <p class="range-copy">Mostrando {{ rangoInicio() }}–{{ rangoFin() }} de {{ total() }} ejemplares</p>
+        @if (pageCount() > 1) {
+          <nav class="pagination" aria-label="Páginas de ejemplares">
+            <button type="button" aria-label="Página anterior" [disabled]="page() === 0" (click)="irAPagina(page() - 1)">«</button>
+            @for (pageNumber of paginasVisibles; track pageNumber) {
+              <button
+                type="button"
+                [attr.aria-current]="pageNumber === page() ? 'page' : null"
+                [class.current-page]="pageNumber === page()"
+                (click)="irAPagina(pageNumber)"
+              >{{ pageNumber + 1 }}</button>
+            }
+            <button type="button" aria-label="Página siguiente" [disabled]="page() + 1 >= pageCount()" (click)="irAPagina(page() + 1)">»</button>
+          </nav>
+        }
+      </footer>
+    </section>
+  </section>
+</section>
+
+@if (isDialogOpen()) {
+  <div class="dialog-backdrop" (click)="cerrarDialogo()">
+    <section class="person-dialog numero-dialog" role="dialog" aria-modal="true" aria-labelledby="ejemplar-dialog-title" (click)="$event.stopPropagation()">
+      <header class="dialog-header">
+        <h2 id="ejemplar-dialog-title">{{ editando ? 'Modificar Datos del Ejemplar ..' : 'Adicionar Nuevo Ejemplar ..' }}</h2>
+        <button class="close-button" type="button" aria-label="Cerrar ventana" (click)="cerrarDialogo()">×</button>
+      </header>
+
+      <form class="person-form" (ngSubmit)="guardar()">
+        <div class="form-grid">
+          @if (editando) {
+            <label class="form-field">
+              <span>Dato Anterior:</span>
+              <input name="codinv" [value]="editando.codinv" readonly />
+            </label>
+            <label class="form-field">
+              <span>Nro. Inventario Nuevo:</span>
+              <input
+                name="nuevoCodinv"
+                type="number"
+                min="1"
+                [(ngModel)]="nuevoCodinv"
+                autocomplete="off"
+                required
+              />
+            </label>
+          } @else {
+            <label class="form-field">
+              <span>Texto</span>
+              <input name="texto" [value]="textoFormularioTitulo" readonly />
+            </label>
+          }
+        </div>
+
+        @if (formError()) {
+          <p class="inline-error" role="alert">{{ formError() }}</p>
+        }
+
+        <footer class="dialog-actions">
+          <button class="button button-primary" type="submit" [disabled]="isSaving()">
+            {{ editando ? 'Modificar' : 'Guardar' }}
+          </button>
+          <button class="button button-secondary" type="button" [disabled]="isSaving()" (click)="cerrarDialogo()">Cancelar</button>
+        </footer>
+      </form>
+    </section>
+  </div>
+}
+
+<app-confirmation-dialog
+  [open]="isSaveConfirmationOpen()"
+  [message]="editando ? '¿Seguro de modificar el número de inventario del ejemplar?' : '¿Seguro que desea agregar un nuevo ejemplar?'"
+  acceptLabel="Aceptar"
+  cancelLabel="Cancelar"
+  [busy]="isSaving()"
+  (accepted)="confirmarGuardado()"
+  (canceled)="cancelarConfirmacion()"
+/>
+
+<app-confirmation-dialog
+  [open]="confirmation() !== null"
+  [message]="confirmation()?.mensaje ?? ''"
+  [acceptLabel]="confirmation()?.acceptLabel ?? 'Aceptar'"
+  cancelLabel="Cancelar"
+  [variant]="confirmation()?.variant ?? 'default'"
+  [busy]="isStatusSaving()"
+  (accepted)="confirmarOperacion()"
+  (canceled)="cancelarOperacion()"
+/>
+
+<app-success-dialog
+  [open]="isSuccessDialogOpen()"
+  [message]="successText()"
+  (closed)="cerrarExito()"
+/>

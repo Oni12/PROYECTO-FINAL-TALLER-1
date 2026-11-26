@@ -1,0 +1,166 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="barra">
+    <div class="barra-contenido">
+      <div class="barra-texto">
+        <p class="barra-eyebrow">Biblioteca UAJMS</p>
+        <h1>Lista de préstamos</h1>
+        <p class="barra-usuario">{{ nombreUsuario() }}</p>
+      </div>
+      <ion-button
+        class="boton-salir"
+        fill="clear"
+        aria-label="Cerrar sesion"
+        (click)="salir()"
+      >
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+      </ion-button>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="refrescar($event)">
+    <ion-refresher-content
+      pulling-text="Desliza para actualizar"
+      refreshing-text="Actualizando..."
+    ></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="contenido">
+    @if (cargando()) {
+      <section aria-label="Cargando prestamos">
+        @for (item of [1, 2, 3]; track item) {
+          <div class="tarjeta-esqueleto">
+            <div class="esqueleto-cabecera">
+              <ion-skeleton-text [animated]="true" class="esqueleto-circulo"></ion-skeleton-text>
+              <div class="esqueleto-textos">
+                <ion-skeleton-text [animated]="true" class="esqueleto-linea corta"></ion-skeleton-text>
+                <ion-skeleton-text [animated]="true" class="esqueleto-linea"></ion-skeleton-text>
+                <ion-skeleton-text [animated]="true" class="esqueleto-linea media"></ion-skeleton-text>
+              </div>
+            </div>
+          </div>
+        }
+      </section>
+    } @else if (error()) {
+      <section class="estado-vacio" aria-live="polite">
+        <div class="estado-icono estado-icono-error">
+          <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+        </div>
+        <h2>No se pudieron cargar los préstamos</h2>
+        <p>{{ error() }}</p>
+        <ion-button expand="block" (click)="reintentar()">
+          <ion-icon slot="start" name="refresh-outline"></ion-icon>
+          Reintentar
+        </ion-button>
+      </section>
+    } @else if (prestamos().length === 0) {
+      <section class="estado-vacio" aria-live="polite">
+        <div class="estado-icono">
+          <ion-icon name="book-outline" aria-hidden="true"></ion-icon>
+        </div>
+        <h2>Todavía no tienes préstamos</h2>
+      </section>
+    } @else {
+      <section class="lista-prestamos" aria-label="Prestamos realizados">
+        <h2 class="lista-titulo">Toca un préstamo para ver sus libros</h2>
+
+        <ion-accordion-group class="acordeon">
+          @for (prestamo of prestamos(); track prestamo.copp; let indice = $index) {
+            <ion-accordion [value]="prestamo.copp.toString()" class="acordeon-item">
+              <div slot="header" class="prestamo-cabecera">
+                <div class="prestamo-indice" aria-hidden="true">{{ indice + 1 }}</div>
+                <div class="prestamo-datos">
+                  <div class="prestamo-fila">
+                    <strong class="prestamo-titulo">Préstamo {{ indice + 1 }}</strong>
+                    <ion-badge
+                      class="prestamo-estado"
+                      [color]="colorPrestamo(prestamo)"
+                    >
+                      {{ etiquetaPrestamo(prestamo) }}
+                    </ion-badge>
+                  </div>
+                  <p class="prestamo-periodo">
+                    <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
+                    {{ formatearFecha(prestamo.fini) }} al {{ formatearFecha(prestamo.ffin) }}
+                  </p>
+                  <p class="prestamo-meta">
+                    {{ prestamo.ejemplares.length }}
+                    {{ prestamo.ejemplares.length === 1 ? 'libro' : 'libros' }}
+                    <span aria-hidden="true">·</span>
+                    Registrado el {{ formatearFecha(prestamo.fecha) }}
+                  </p>
+                </div>
+                <ion-icon
+                  class="prestamo-chevron"
+                  name="chevron-down-outline"
+                  aria-hidden="true"
+                ></ion-icon>
+              </div>
+
+              <div slot="content" class="prestamo-detalle">
+                <dl class="detalle-grid">
+                  <div class="detalle-dato">
+                    <dt>Código</dt>
+                    <dd>#{{ prestamo.copp }}</dd>
+                  </div>
+                  <div class="detalle-dato">
+                    <dt>Tipo</dt>
+                    <dd>{{ etiquetaTipoPrestamo(prestamo.tipopres) }}</dd>
+                  </div>
+                  <div class="detalle-dato">
+                    <dt>Fecha de registro</dt>
+                    <dd>{{ formatearFecha(prestamo.fecha) }}</dd>
+                  </div>
+                  <div class="detalle-dato">
+                    <dt>Estado</dt>
+                    <dd>{{ etiquetaPrestamo(prestamo) }}</dd>
+                  </div>
+                </dl>
+
+                @if (prestamo.devoluciones.length > 0) {
+                  <p class="detalle-devolucion">
+                    <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
+                    Devolución registrada el {{ formatearFecha(prestamo.devoluciones[0].fecha) }}
+                  </p>
+                }
+
+                <h3 class="libros-titulo">
+                  <ion-icon name="library-outline" aria-hidden="true"></ion-icon>
+                  Libros del préstamo
+                </h3>
+
+                @if (prestamo.ejemplares.length === 0) {
+                  <p class="sin-libros">Este préstamo no tiene ejemplares registrados.</p>
+                } @else {
+                  <ul class="libros">
+                    @for (libro of prestamo.ejemplares; track libro.codinv) {
+                      <li class="libro">
+                        <span class="libro-icono" aria-hidden="true">
+                          <ion-icon name="book-outline"></ion-icon>
+                        </span>
+                        <div class="libro-info">
+                          <strong>{{ libro.titulo || 'Ejemplar ' + libro.codinv }}</strong>
+                          <small>
+                            <ion-icon name="barcode-outline" aria-hidden="true"></ion-icon>
+                            Inventario {{ libro.codinv }}
+                          </small>
+                        </div>
+                        <ion-badge
+                          class="libro-estado"
+                          [color]="libro.devuelto ? 'medium' : 'success'"
+                        >
+                          {{ libro.devuelto ? 'Devuelto' : 'Prestado' }}
+                        </ion-badge>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+            </ion-accordion>
+          }
+        </ion-accordion-group>
+      </section>
+    }
+  </div>
+</ion-content>

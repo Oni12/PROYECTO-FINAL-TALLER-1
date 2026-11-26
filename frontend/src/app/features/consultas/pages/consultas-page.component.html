@@ -1,0 +1,184 @@
+<section class="users-page" aria-labelledby="consultas-title">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">BÚSQUEDAS Y CONSULTAS</p>
+      <h1 id="consultas-title">Buscar Ejemplares Digitales</h1>
+    </div>
+  </header>
+
+  <section class="users-card consulta-busqueda" aria-label="Buscar ejemplares por">
+    <h2 class="consulta-heading">Buscar Ejemplares por:</h2>
+
+    <div class="consulta-form">
+      <label class="form-field">
+        <span>Título:</span>
+        <span class="search-input-wrap">
+          <input
+            name="titulo"
+            type="search"
+            [(ngModel)]="titulo"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="Título del ejemplar"
+            (keydown.enter)="buscar()"
+          />
+          <span class="enter-hint">Enter</span>
+        </span>
+      </label>
+
+      <label class="form-field">
+        <span>Autor:</span>
+        <span class="search-input-wrap">
+          <input
+            name="autor"
+            type="search"
+            [(ngModel)]="autor"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="Nombre o apellido del autor"
+            (keydown.enter)="buscar()"
+          />
+          <span class="enter-hint">Enter</span>
+        </span>
+      </label>
+
+      <label class="form-field">
+        <span>Áreas:</span>
+        <select
+          name="coda"
+          [(ngModel)]="coda"
+          [ngModelOptions]="{ standalone: true }"
+          (change)="buscar()"
+        >
+          <option [ngValue]="null">Seleccionar una Área ...</option>
+          @for (area of areas; track area.id) {
+            <option [ngValue]="area.id">{{ area.nombre }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="form-field">
+        <span>Editoriales:</span>
+        <select
+          name="code"
+          [(ngModel)]="code"
+          [ngModelOptions]="{ standalone: true }"
+          (change)="buscar()"
+        >
+          <option [ngValue]="null">Seleccionar una Editorial ...</option>
+          @for (editorial of editoriales; track editorial.id) {
+            <option [ngValue]="editorial.id">{{ editorial.nombre }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="form-field">
+        <span>Tipos:</span>
+        <select
+          name="codtipo"
+          [(ngModel)]="codtipo"
+          [ngModelOptions]="{ standalone: true }"
+          (change)="buscar()"
+        >
+          <option [ngValue]="null">Seleccionar un Tipo ...</option>
+          @for (tipo of tipos; track tipo.id) {
+            <option [ngValue]="tipo.id">{{ tipo.nombre }}</option>
+          }
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <section class="users-card consulta-resultados" aria-label="Resultados de búsqueda">
+    <h2 class="consulta-heading">Resultados de Búsqueda:</h2>
+    <p class="consulta-count">
+      [{{ total() }} {{ total() === 1 ? 'ejemplar encontrado' : 'ejemplares encontrados' }}]
+    </p>
+
+    @if (errorMessage()) {
+      <p class="inline-error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <div class="table-wrap">
+      <table class="consulta-table">
+        <thead>
+          <tr>
+            <th scope="col" class="numero-col">#</th>
+            <th scope="col">EJEMPLARES ENCONTRADOS</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading()) {
+            <tr>
+              <td colspan="2" class="table-message">Buscando ejemplares…</td>
+            </tr>
+          } @else if (ejemplares().length === 0) {
+            <tr>
+              <td colspan="2" class="table-message">
+                <strong>No se encontraron ejemplares digitales</strong>
+                <span>Prueba con otro título, autor o cambia los filtros.</span>
+              </td>
+            </tr>
+          } @else {
+            @for (ejemplar of ejemplares(); track ejemplar.codt + '-' + ejemplar.codtipo; let i = $index) {
+              <tr>
+                <td class="numero-col">{{ page() * pageSize() + i + 1 }}</td>
+                <td>
+                  @if (esEnlaceExterno(ejemplar.docum)) {
+                    <a
+                      class="consulta-link"
+                      [href]="ejemplar.docum"
+                      target="_blank"
+                      rel="noopener"
+                      [attr.title]="'Ver el ejemplar digital: ' + ejemplar.titulo"
+                    >
+                      {{ ejemplar.titulo }}
+                    </a>
+                  } @else {
+                    <a
+                      class="consulta-link"
+                      [routerLink]="['/visor', ejemplar.codt, ejemplar.codtipo]"
+                      [attr.title]="'Ver el ejemplar digital: ' + ejemplar.titulo"
+                    >
+                      {{ ejemplar.titulo }}
+                    </a>
+                  }
+                  <small class="consulta-detalle">
+                    [{{ ejemplar.autores || 'Sin autor' }}, {{ ejemplar.editorialNombre || 'Sin editorial' }},
+                    {{ fechaVisible(ejemplar.fechapub) }}, {{ ejemplar.areaNombre || 'Sin área' }},
+                    {{ ejemplar.tipoNombre }}]
+                  </small>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (total() > 0) {
+      <footer class="table-footer consulta-footer">
+        <nav class="pagination" aria-label="Páginas de ejemplares encontrados">
+          <button
+            type="button"
+            aria-label="Página anterior"
+            [disabled]="page() === 0"
+            (click)="irAPagina(page() - 1)"
+          >«</button>
+          @for (numero of paginas; track numero) {
+            <button
+              type="button"
+              [attr.aria-current]="numero === page() ? 'page' : null"
+              [class.current-page]="numero === page()"
+              (click)="irAPagina(numero)"
+            >{{ numero + 1 }}</button>
+          }
+          <button
+            type="button"
+            aria-label="Página siguiente"
+            [disabled]="page() + 1 >= pageCount()"
+            (click)="irAPagina(page() + 1)"
+          >»</button>
+        </nav>
+      </footer>
+    }
+  </section>
+</section>

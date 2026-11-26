@@ -1,0 +1,204 @@
+:host {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.login-view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(15 39 66 / 42%);
+  backdrop-filter: blur(3px);
+  pointer-events: auto;
+}
+
+.login-page {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.connection-dialog {
+  position: relative;
+  width: min(520px, calc(100% - 24px));
+  height: 348px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-sizing: border-box;
+  box-shadow: var(--shadow-md);
+}
+
+.connection-header {
+  height: 66px;
+  border-bottom: 1px solid var(--border);
+  background: #f8fbff;
+  box-sizing: border-box;
+}
+
+.connection-header h1 {
+  margin: 0;
+  padding: 21px 16px 0;
+  color: var(--primary);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.connection-form {
+  position: relative;
+  height: calc(100% - 66px);
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
+.connection-form label {
+  position: absolute;
+  left: 100px;
+  color: var(--primary);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.connection-form label[for='username'] {
+  top: 64px;
+}
+
+.connection-form label[for='password'] {
+  top: 125px;
+}
+
+.connection-form input {
+  position: absolute;
+  left: 238px;
+  width: 190px;
+  height: 40px;
+  padding: 4px 7px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: 0;
+  background: var(--surface);
+  box-shadow: inset 0 1px 2px rgb(30 58 95 / 6%);
+  box-sizing: border-box;
+  color: var(--text);
+  font-size: 16px;
+}
+
+.connection-form input:focus {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3px rgb(47 111 165 / 16%);
+}
+
+.connection-form input#username {
+  top: 59px;
+}
+
+.connection-form input#password {
+  top: 120px;
+}
+
+.connection-form input.ng-invalid.ng-touched {
+  border-color: var(--danger);
+}
+
+.connection-field-error {
+  position: absolute;
+  top: 101px;
+  left: 238px;
+  width: 190px;
+  color: var(--danger);
+  font-size: 11px;
+  line-height: 13px;
+  text-align: center;
+}
+
+.connection-field-error.password-error {
+  top: 162px;
+}
+
+.connection-actions {
+  position: absolute;
+  right: 0;
+  bottom: 25px;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 68px;
+}
+
+.connection-actions button {
+  width: 145px;
+  height: 40px;
+  border: 1px solid var(--primary-light);
+  border-radius: 8px;
+  background: var(--primary-light);
+  box-shadow: 0 3px 8px rgb(30 58 95 / 18%);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.connection-actions button:hover:not(:disabled) {
+  background: var(--primary);
+  transform: translateY(-1px);
+}
+
+.connection-actions button:last-child {
+  border-color: var(--border);
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--primary);
+}
+
+.connection-actions button:last-child:hover:not(:disabled) {
+  background: var(--primary-soft);
+}
+
+.connection-actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.connection-error {
+  position: absolute;
+  top: 171px;
+  right: 68px;
+  left: 100px;
+  margin: 0;
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 15px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .connection-form label {
+    left: 35px;
+    font-size: 18px;
+  }
+
+  .connection-form input {
+    left: 168px;
+    width: 160px;
+  }
+
+  .connection-field-error {
+    left: 168px;
+    width: 160px;
+  }
+
+  .connection-actions {
+    padding: 0 28px;
+  }
+}

@@ -1,0 +1,475 @@
+<section class="users-page" aria-labelledby="users-title">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">ADMINISTRACIÓN</p>
+      <h1 id="users-title">Gestión Usuarios</h1>
+    </div>
+    <button class="button button-primary new-person-button" type="button" (click)="abrirNuevo()">
+      <span class="plus-icon" aria-hidden="true">＋</span>
+      Nuevo personal
+    </button>
+  </header>
+
+  <section class="users-card" aria-label="Listado de personal">
+    <div class="filters">
+      <label class="search-field" for="person-search">
+        <span>Filtro:</span>
+        <span class="search-input-wrap">
+          <input
+            id="person-search"
+            type="search"
+            [(ngModel)]="filtro"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="Nombre o apellidos"
+            (keydown.enter)="aplicarBusqueda()"
+          />
+          <span class="enter-hint">Enter</span>
+        </span>
+      </label>
+
+      <label class="type-field" for="person-type">
+        <span>Tipo de personal</span>
+        <select
+          id="person-type"
+          [value]="tipoFiltro"
+          (change)="cambiarTipo($any($event.target).value)"
+        >
+          <option value="TODOS">Todos</option>
+          <option value="A">Administrativo</option>
+          <option value="P">Público</option>
+        </select>
+      </label>
+
+      <fieldset class="status-filter">
+        <legend>Estado</legend>
+        <label>
+          <input type="radio" name="person-status" [checked]="estadoFiltro === 'ACTIVOS'" (change)="cambiarEstadoFiltro('ACTIVOS')" />
+          <span>Activos</span>
+        </label>
+        <label>
+          <input type="radio" name="person-status" [checked]="estadoFiltro === 'BAJAS'" (change)="cambiarEstadoFiltro('BAJAS')" />
+          <span>Bajas</span>
+        </label>
+        <label>
+          <input type="radio" name="person-status" [checked]="estadoFiltro === 'TODOS'" (change)="cambiarEstadoFiltro('TODOS')" />
+          <span>Todos</span>
+        </label>
+      </fieldset>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" class="photo-heading">Foto</th>
+            <th scope="col">Apellidos y Nombres</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="action-heading" title="Modificar">M</th>
+            <th scope="col" class="action-heading" title="Dar de baja persona">B</th>
+            <th scope="col" class="action-heading" title="Habilitar">H</th>
+            <th scope="col" class="action-heading" title="Ver o imprimir">V</th>
+            <th scope="col" class="action-heading" title="Datos de acceso">K</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (isLoading()) {
+            <tr>
+              <td colspan="8" class="table-message">Cargando personas…</td>
+            </tr>
+          } @else if (rows().length === 0) {
+            <tr>
+              <td colspan="8" class="table-message">
+                <strong>No se encontraron personas</strong>
+                <span>Prueba con otro nombre o cambia los filtros.</span>
+              </td>
+            </tr>
+          } @else {
+            @for (persona of rows(); track persona.codper) {
+              <tr>
+                <td class="photo-cell">
+                  <img class="person-photo" [src]="fotoUrl(persona)" [alt]="'Foto de ' + persona.nombreCompleto" />
+                </td>
+                <td>
+                  <div class="person-name">
+                    <strong>{{ nombreEnTabla(persona) }}</strong>
+                  </div>
+                </td>
+                <td>
+                  <span class="state-symbol" [class.state-symbol-inactive]="persona.estado !== 1" [attr.title]="persona.estado === 1 ? 'Activo' : 'De baja'">
+                    @if (persona.estado === 1) {
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7.5 10.5v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3.5Zm0 0 4.2-8.1c.5-.9 2.1-.6 2.1.6v5.2h5.1a2 2 0 0 1 1.9 2.5l-2.2 8.1a3 3 0 0 1-2.9 2.2H7.5" />
+                      </svg>
+                    } @else {
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7.5 13.5v-11H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3.5Zm0 0 4.2 8.1c.5.9 2.1.6 2.1-.6v-5.2h5.1a2 2 0 0 0 1.9-2.5l-2.2-8.1a3 3 0 0 0-2.9-2.2H7.5" />
+                      </svg>
+                    }
+                    <span class="visually-hidden">{{ persona.estado === 1 ? 'Activo' : 'De baja' }}</span>
+                  </span>
+                </td>
+                <td class="action-cell">
+                  <button class="icon-button" type="button" [attr.aria-label]="'M: Modificar a ' + persona.nombreCompleto" title="M: Modificar" (click)="abrirEdicion(persona)">
+                    <svg class="row-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 20h9"></path>
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+                    </svg>
+                  </button>
+                </td>
+                <td class="action-cell">
+                  <button class="icon-button icon-button-danger" type="button" [disabled]="persona.estado !== 1" [attr.aria-label]="'B: Dar de baja a ' + persona.nombreCompleto" title="B: Dar de baja persona" (click)="abrirConfirmacionEliminacion(persona)">
+                    <svg class="row-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M3 6h18"></path>
+                      <path d="M8 6V4h8v2M19 6l-1 14H6L5 6"></path>
+                      <path d="M10 10v6m4-6v6"></path>
+                    </svg>
+                  </button>
+                </td>
+                <td class="action-cell">
+                  <button class="icon-button icon-button-positive" type="button" [disabled]="persona.estado === 1" [attr.aria-label]="'H: Habilitar a ' + persona.nombreCompleto" title="H: Habilitar" (click)="cambiarEstado(persona)">
+                    <svg class="row-icon row-icon-habilitar" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M20 10.5a8 8 0 1 0 1.6 5"></path>
+                      <path d="M20 4v7h-7"></path>
+                    </svg>
+                  </button>
+                </td>
+                <td class="action-cell">
+                  <button class="icon-button" type="button" [attr.aria-label]="'V: Ver e imprimir datos de ' + persona.nombreCompleto" title="V: Ver o imprimir" (click)="imprimir(persona)">
+                    <svg class="row-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                      <path d="M6 14h12v7H6zM18 12h.01"></path>
+                    </svg>
+                  </button>
+                </td>
+                <td class="action-cell">
+                  <button class="icon-button" [class.icon-button-positive]="!!persona.login" [class.icon-button-danger]="!persona.login" type="button" [attr.aria-label]="(persona.login ? 'K: Modificar datos de acceso de ' : 'K: Asignar acceso a ') + persona.nombreCompleto" [title]="persona.login ? 'K: Modificar datos de acceso' : 'K: Asignar acceso'" (click)="abrirAcceso(persona)">
+                    @if (persona.login) {
+                      <svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="4.75" y="10" width="14.5" height="11" rx="2.25"></rect>
+                        <path d="M15.5 10V7a4.25 4.25 0 0 0-8.5 0"></path>
+                        <path d="m9 15 2 2 4-4"></path>
+                      </svg>
+                    } @else {
+                      <svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="4.75" y="10" width="14.5" height="11" rx="2.25"></rect>
+                        <path d="M8.5 10V7a4.25 4.25 0 0 1 8.5 0v3"></path>
+                        <path d="m10 14 4 4m0-4-4 4"></path>
+                      </svg>
+                    }
+                  </button>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="table-footer">
+      <p class="range-copy">Mostrando {{ rangoInicio() }}–{{ rangoFin() }} de {{ total() }} personas</p>
+      @if (pageCount() > 1) {
+        <nav class="pagination" aria-label="Páginas de personas">
+          <button type="button" aria-label="Página anterior" [disabled]="page() === 0" (click)="irAPagina(page() - 1)">‹</button>
+          @for (pageNumber of paginasVisibles; track pageNumber) {
+            <button
+              type="button"
+              [attr.aria-current]="pageNumber === page() ? 'page' : null"
+              [class.current-page]="pageNumber === page()"
+              (click)="irAPagina(pageNumber)"
+            >{{ pageNumber + 1 }}</button>
+          }
+          <button type="button" aria-label="Página siguiente" [disabled]="page() + 1 >= pageCount()" (click)="irAPagina(page() + 1)">›</button>
+        </nav>
+      }
+    </footer>
+  </section>
+</section>
+
+@if (isDialogOpen()) {
+  <div class="dialog-backdrop" (click)="cerrarDialogo()">
+    <section class="person-dialog" role="dialog" aria-modal="true" aria-labelledby="person-dialog-title" (click)="$event.stopPropagation()">
+      <header class="dialog-header">
+        <h2 id="person-dialog-title">{{ editando ? 'Modificar datos de la persona' : 'Adicionar nueva persona' }}</h2>
+        <button class="close-button" type="button" aria-label="Cerrar ventana" (click)="cerrarDialogo()">×</button>
+      </header>
+
+      <form class="person-form" (ngSubmit)="guardar()" novalidate>
+        <div class="form-grid">
+          <label class="form-field">
+            <span>Cédula</span>
+            <input
+              name="ci"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="12"
+              [(ngModel)]="formulario.ci"
+              required
+              autocomplete="off"
+              [class.field-invalid]="campoObligatorioInvalido('ci')"
+              [attr.aria-invalid]="campoObligatorioInvalido('ci')"
+              aria-describedby="ci-error"
+            />
+            @if (campoObligatorioInvalido('ci')) {
+              <small id="ci-error" class="field-error" role="alert">La cédula es obligatoria.</small>
+            }
+          </label>
+          <label class="form-field">
+            <span>Nombre</span>
+            <input
+              name="nombre"
+              [(ngModel)]="formulario.nombre"
+              maxlength="60"
+              required
+              autocomplete="given-name"
+              [class.field-invalid]="campoObligatorioInvalido('nombre')"
+              [attr.aria-invalid]="campoObligatorioInvalido('nombre')"
+              aria-describedby="nombre-error"
+            />
+            @if (campoObligatorioInvalido('nombre')) {
+              <small id="nombre-error" class="field-error" role="alert">El nombre es obligatorio.</small>
+            }
+          </label>
+          <label class="form-field">
+            <span>Ap. paterno</span>
+            <input
+              name="apellidoPaterno"
+              [(ngModel)]="formulario.apellidoPaterno"
+              maxlength="40"
+              required
+              autocomplete="family-name"
+              [class.field-invalid]="campoObligatorioInvalido('apellidoPaterno')"
+              [attr.aria-invalid]="campoObligatorioInvalido('apellidoPaterno')"
+              aria-describedby="apellido-paterno-error"
+            />
+            @if (campoObligatorioInvalido('apellidoPaterno')) {
+              <small id="apellido-paterno-error" class="field-error" role="alert">
+                El apellido paterno es obligatorio.
+              </small>
+            }
+          </label>
+          <label class="form-field">
+            <span>Ap. materno</span>
+            <input name="apellidoMaterno" [(ngModel)]="formulario.apellidoMaterno" maxlength="40" />
+          </label>
+          <fieldset
+            class="form-field gender-field"
+            [attr.aria-invalid]="campoObligatorioInvalido('genero')"
+            aria-describedby="genero-error"
+          >
+            <legend>Género</legend>
+            <div class="gender-options">
+              <label><input type="radio" name="genero" value="M" [(ngModel)]="formulario.genero" /> Masculino</label>
+              <label><input type="radio" name="genero" value="F" [(ngModel)]="formulario.genero" /> Femenino</label>
+            </div>
+            @if (campoObligatorioInvalido('genero')) {
+              <small id="genero-error" class="field-error" role="alert">Selecciona el género.</small>
+            }
+          </fieldset>
+          <label class="form-field">
+            <span>Tipo personal</span>
+            <select name="tipoPersonal" [(ngModel)]="formulario.tipoPersonal" required>
+              <option value="A">Administrativo</option>
+              <option value="P">Público</option>
+            </select>
+          </label>
+          <div class="form-field photo-field">
+            <span>Foto:</span>
+            <div class="photo-control">
+              <input
+                class="photo-name-input"
+                type="text"
+                readonly
+                [value]="nombreFotoJpg()"
+                aria-label="Archivo de foto seleccionado"
+              />
+              <label class="photo-browse-button">
+                Browse
+                <input type="file" accept="image/jpeg,image/png" aria-label="Seleccionar foto personal" (change)="seleccionarFoto($event)" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <section class="phone-section" aria-label="Teléfonos">
+          <div class="phone-table-wrap">
+            <table class="phone-table">
+              <thead>
+                <tr>
+                  <th scope="col">Número telefónico</th>
+                  <th scope="col" class="phone-action-heading"><span class="visually-hidden">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (numero of formulario.telefonos; track $index) {
+                  <tr>
+                    <td>
+                      <input
+                        class="phone-input"
+                        type="tel"
+                        inputmode="tel"
+                        maxlength="20"
+                        [name]="'telefono-' + $index"
+                        [(ngModel)]="formulario.telefonos[$index]"
+                        [ngModelOptions]="{ standalone: true }"
+                        [attr.aria-label]="'Número telefónico ' + ($index + 1)"
+                      />
+                    </td>
+                    <td class="phone-action-cell">
+                      <button
+                        class="phone-remove-button"
+                        type="button"
+                        [attr.aria-label]="'Quitar número telefónico ' + ($index + 1)"
+                        (click)="quitarTelefono($index)"
+                      >×</button>
+                    </td>
+                  </tr>
+                }
+                <tr class="phone-add-row">
+                  <td>
+                    <button class="phone-add-button" type="button" aria-label="Agregar teléfono" title="Agregar teléfono" (click)="agregarTelefono()">
+                      <span aria-hidden="true">＋</span>
+                    </button>
+                  </td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer class="dialog-actions">
+          <button class="button button-primary" type="submit" [disabled]="isSaving()">
+            Aceptar
+          </button>
+          <button class="button button-secondary" type="button" [disabled]="isSaving()" (click)="cerrarDialogo()">
+            Cancelar
+          </button>
+        </footer>
+      </form>
+    </section>
+  </div>
+}
+
+@if (isAccessDialogOpen()) {
+  <div class="dialog-backdrop" (click)="cerrarAcceso()">
+    @if (accessTarget(); as persona) {
+      <section class="person-dialog access-dialog" role="dialog" aria-modal="true" aria-labelledby="access-dialog-title" (click)="$event.stopPropagation()">
+        <header class="dialog-header access-dialog-header">
+          <h2 id="access-dialog-title">{{ persona.login ? 'Modificar Datos de Acceso' : 'Asignar Datos de Acceso' }}</h2>
+        </header>
+
+        <form class="person-form access-form" (ngSubmit)="guardarAcceso()">
+          <div class="access-person-summary">
+            <strong>{{ persona.nombreCompleto }}</strong>
+          </div>
+
+          <label class="form-field access-field">
+            <span>Nombre del Usuario:</span>
+            <input id="access-login" name="loginAcceso" [(ngModel)]="loginAcceso" maxlength="15" required autocomplete="username" [disabled]="isAccessSaving()" (ngModelChange)="limpiarErrorAcceso()" />
+          </label>
+
+          <label class="form-field access-field">
+            <span>Password:</span>
+            <input
+              id="access-password"
+              name="passwordAcceso"
+              type="password"
+              [(ngModel)]="passwordAcceso"
+              minlength="8"
+              maxlength="128"
+              required
+              autocomplete="new-password"
+              [disabled]="isAccessSaving()"
+              (ngModelChange)="limpiarErrorAcceso()"
+            />
+          </label>
+
+          <label class="form-field access-field">
+            <span>Repetir Password:</span>
+            <input
+              id="repeat-access-password"
+              name="repetirPasswordAcceso"
+              type="password"
+              [(ngModel)]="repetirPasswordAcceso"
+              minlength="8"
+              maxlength="128"
+              required
+              autocomplete="new-password"
+              [disabled]="isAccessSaving()"
+              (ngModelChange)="limpiarErrorAcceso()"
+            />
+          </label>
+
+          <footer class="dialog-actions access-dialog-actions">
+            <button class="button button-primary" type="submit" [disabled]="isAccessSaving()">
+              Aceptar
+            </button>
+            <button class="button button-secondary" type="button" [disabled]="isAccessSaving()" (click)="cerrarAcceso()">Cancelar</button>
+          </footer>
+        </form>
+      </section>
+    }
+  </div>
+}
+
+<app-confirmation-dialog
+  [open]="isSaveConfirmationOpen()"
+  [message]="editando ? 'Seguro de Modificar Datos de la Persona?' : 'Seguro que desea Agregar Nuevo Personal?'"
+  acceptLabel="Aceptar"
+  cancelLabel="Cancelar"
+  [busy]="isSaving()"
+  (accepted)="confirmarGuardado()"
+  (canceled)="cancelarConfirmacion()"
+/>
+
+@if (deletePerson(); as persona) {
+  <app-confirmation-dialog
+    [open]="isDeleteConfirmationOpen()"
+    variant="person-status"
+    message="Seguro de Eliminar Datos de la Persona ?"
+    acceptLabel="Aceptar"
+    cancelLabel="Cancelar"
+    [busy]="isDeleting()"
+    (accepted)="confirmarEliminacion()"
+    (canceled)="cancelarEliminacion()"
+  />
+}
+
+<app-confirmation-dialog
+  [open]="confirmation() !== null"
+  [message]="confirmation()?.mensaje ?? ''"
+  [acceptLabel]="confirmation()?.acceptLabel ?? 'Aceptar'"
+  [cancelLabel]="confirmation()?.cancelLabel ?? 'Cancelar'"
+  [variant]="confirmation()?.variant ?? 'default'"
+  (accepted)="confirmarOperacion()"
+  (canceled)="cancelarOperacion()"
+/>
+
+<app-success-dialog
+  [open]="isSuccessDialogOpen()"
+  [message]="successText()"
+  (closed)="cerrarExito()"
+/>
+
+@if (printablePerson(); as person) {
+  <article class="print-view">
+    <header>
+      <p>Biblioteca</p>
+      <h1>Datos del personal</h1>
+    </header>
+    <h2>{{ person.nombreCompleto }}</h2>
+    <dl>
+      <div><dt>Cédula</dt><dd>{{ person.ci ?? 'No registrada' }}</dd></div>
+      <div><dt>Tipo de personal</dt><dd>{{ nombreTipo(person.tipoPersonal) }}</dd></div>
+      <div><dt>Género</dt><dd>{{ person.genero ?? 'No especificado' }}</dd></div>
+      <div><dt>Estado</dt><dd>{{ person.estado === 1 ? 'Activo' : 'De baja' }}</dd></div>
+      <div><dt>Teléfonos</dt><dd>{{ person.telefonos.length ? person.telefonos.join(', ') : 'No registrados' }}</dd></div>
+      <div><dt>Cuenta de acceso</dt><dd>{{ person.tieneAcceso ? 'Activa' : 'No disponible' }}</dd></div>
+      @if (person.login) {
+        <div><dt>Usuario</dt><dd>{{ person.login }}</dd></div>
+      }
+    </dl>
+    <p class="print-date">Emitido: {{ today }}</p>
+  </article>
+}

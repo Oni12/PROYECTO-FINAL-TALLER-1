@@ -1,0 +1,251 @@
+<section class="users-page" aria-labelledby="asignacion-title">
+  <header class="page-heading">
+    <div>
+      <h1 id="asignacion-title">{{ config.titulo }}</h1>
+    </div>
+  </header>
+
+  <div class="asignacion-grid">
+    <!-- Lista del registro al que se le asignan elementos -->
+    <section class="users-card panel" [attr.aria-label]="'Lista de ' + config.padrePlural">
+      <h2 class="panel-title">Lista de {{ config.padrePlural }}</h2>
+
+      <div class="filters panel-filters">
+        <label class="search-field" for="asignacion-padre-search">
+          <span>Filtro:</span>
+          <span class="search-input-wrap">
+            <input
+              id="asignacion-padre-search"
+              type="search"
+              [(ngModel)]="filtroPadres"
+              [ngModelOptions]="{ standalone: true }"
+              [placeholder]="config.padreLabel"
+              (keydown.enter)="aplicarBusquedaPadres()"
+            />
+            <span class="enter-hint">Enter</span>
+          </span>
+        </label>
+      </div>
+
+      @if (errorPadres()) {
+        <p class="inline-error" role="alert">{{ errorPadres() }}</p>
+      }
+
+      <div class="assignment-table-wrap">
+        <table class="assignment-table">
+          <thead>
+            <tr>
+              <th scope="col" class="pick-col">#</th>
+              <th scope="col">Lista de {{ config.padrePlural }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (cargandoPadres()) {
+              <tr>
+                <td colspan="2" class="table-message">Cargando…</td>
+              </tr>
+            } @else if (padres().length === 0) {
+              <tr>
+                <td colspan="2" class="table-message">Sin registros para mostrar.</td>
+              </tr>
+            } @else {
+              @for (padre of padres(); track padre.clave) {
+                <tr
+                  class="pick-row"
+                  [class.row-selected]="seleccionado()?.clave === padre.clave"
+                  (click)="seleccionarPadre(padre)"
+                >
+                  <td class="pick-col">
+                    <input
+                      type="radio"
+                      [name]="'padre-' + tipo"
+                      [checked]="seleccionado()?.clave === padre.clave"
+                      [attr.aria-label]="'Seleccionar ' + padre.etiqueta"
+                      (change)="seleccionarPadre(padre)"
+                    />
+                  </td>
+                  <td>
+                    <span class="row-copy">
+                      <strong>{{ padre.etiqueta }}</strong>
+                      <small>{{ padre.detalle }}</small>
+                    </span>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="table-footer assignment-footer">
+        @if (padrePageCount() > 0) {
+          <nav class="pagination" [attr.aria-label]="'Páginas de ' + config.padrePlural.toLowerCase()">
+            <button
+              type="button"
+              aria-label="Página anterior"
+              [disabled]="padrePagina() === 0"
+              (click)="irAPaginaPadres(padrePagina() - 1)"
+            >«</button>
+            @for (numero of padrePaginas; track numero) {
+              <button
+                type="button"
+                [attr.aria-current]="numero === padrePagina() ? 'page' : null"
+                [class.current-page]="numero === padrePagina()"
+                (click)="irAPaginaPadres(numero)"
+              >{{ numero + 1 }}</button>
+            }
+            <button
+              type="button"
+              aria-label="Página siguiente"
+              [disabled]="padrePagina() + 1 >= padrePageCount()"
+              (click)="irAPaginaPadres(padrePagina() + 1)"
+            >»</button>
+          </nav>
+        }
+      </footer>
+    </section>
+
+    <!-- Lista de elementos que se asignan al registro elegido -->
+    <section class="users-card panel" [attr.aria-label]="'Lista de ' + config.hijoPlural">
+      <h2 class="panel-title">Lista de {{ config.hijoPlural }}</h2>
+
+      @if (!seleccionado()) {
+        <p class="table-message">
+          <strong>Selecciona un {{ config.padreLabel.toLowerCase() }}</strong>
+          <span>Las {{ config.hijoPluralLower }} disponibles aparecerán aquí.</span>
+        </p>
+      } @else {
+        <div class="filters panel-filters">
+          <label class="search-field" for="asignacion-hijo-search">
+            <span>Filtro:</span>
+            <span class="search-input-wrap">
+              <input
+                id="asignacion-hijo-search"
+                type="search"
+                [(ngModel)]="filtroHijos"
+                [ngModelOptions]="{ standalone: true }"
+                [placeholder]="'Nombre de ' + config.hijoLabel.toLowerCase()"
+                (keydown.enter)="aplicarBusquedaHijos()"
+              />
+              <span class="enter-hint">Enter</span>
+            </span>
+          </label>
+
+          <fieldset class="status-filter assignment-status">
+            <legend>Mostrar</legend>
+            <label class="opt-si">
+              <input
+                type="radio"
+                name="asignacion-hijo-estado"
+                [checked]="filtroAsignacion === 'SI'"
+                (change)="cambiarFiltroAsignacion('SI')"
+              />
+              <span>SI asignados</span>
+            </label>
+            <label class="opt-todos">
+              <input
+                type="radio"
+                name="asignacion-hijo-estado"
+                [checked]="filtroAsignacion === 'TODOS'"
+                (change)="cambiarFiltroAsignacion('TODOS')"
+              />
+              <span>Todos</span>
+            </label>
+            <label class="opt-no">
+              <input
+                type="radio"
+                name="asignacion-hijo-estado"
+                [checked]="filtroAsignacion === 'NO'"
+                (change)="cambiarFiltroAsignacion('NO')"
+              />
+              <span>NO Asignados</span>
+            </label>
+          </fieldset>
+        </div>
+
+        @if (errorHijos()) {
+          <p class="inline-error" role="alert">{{ errorHijos() }}</p>
+        }
+        @if (errorGuardado()) {
+          <p class="inline-error" role="alert">{{ errorGuardado() }}</p>
+        }
+
+        <div class="assignment-table-wrap">
+          <table class="assignment-table">
+            <thead>
+              <tr>
+                <th scope="col" class="pick-col">#</th>
+                <th scope="col">Lista de {{ config.hijoPlural }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (cargandoAsignados() || cargandoHijos()) {
+                <tr>
+                  <td colspan="2" class="table-message">Cargando…</td>
+                </tr>
+              } @else if (hijosVisibles.length === 0) {
+                <tr>
+                  <td colspan="2" class="table-message">
+                    No hay {{ config.hijoPluralLower }} para mostrar.
+                  </td>
+                </tr>
+              } @else {
+                @for (hijo of hijosVisibles; track hijo.id) {
+                  <tr
+                    class="pick-row"
+                    [class.row-busy]="estaGuardando(hijo)"
+                    (click)="cambiarAsignacion(hijo, !estaAsignado(hijo))"
+                  >
+                    <td class="pick-col">
+                      <input
+                        type="checkbox"
+                        [checked]="estaAsignado(hijo)"
+                        [disabled]="estaGuardando(hijo)"
+                        [attr.aria-label]="'Asignar ' + hijo.etiqueta"
+                        (click)="$event.stopPropagation()"
+                        (change)="cambiarAsignacion(hijo, !estaAsignado(hijo))"
+                      />
+                    </td>
+                    <td>
+                      <span class="row-copy">
+                        <strong>{{ hijo.etiqueta }}</strong>
+                        @if (hijo.detalle) {
+                          <small>{{ hijo.detalle }}</small>
+                        }
+                      </span>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <footer class="table-footer assignment-footer">
+          <nav class="pagination" [attr.aria-label]="'Páginas de ' + config.hijoPluralLower">
+            <button
+              type="button"
+              aria-label="Página anterior"
+              [disabled]="hijoPagina() === 0"
+              (click)="irAPaginaHijos(hijoPagina() - 1)"
+            >«</button>
+            @for (numero of hijoPaginas; track numero) {
+              <button
+                type="button"
+                [attr.aria-current]="numero === hijoPagina() ? 'page' : null"
+                [class.current-page]="numero === hijoPagina()"
+                (click)="irAPaginaHijos(numero)"
+              >{{ numero + 1 }}</button>
+            }
+            <button
+              type="button"
+              aria-label="Página siguiente"
+              [disabled]="hijoPagina() + 1 >= hijoPageCount"
+              (click)="irAPaginaHijos(hijoPagina() + 1)"
+            >»</button>
+          </nav>
+        </footer>
+      }
+    </section>
+  </div>
+</section>

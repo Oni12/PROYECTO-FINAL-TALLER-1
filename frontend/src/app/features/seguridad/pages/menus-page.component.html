@@ -1,0 +1,236 @@
+<section class="users-page" aria-labelledby="menus-title">
+  <header class="page-heading">
+    <div>
+      <h1 id="menus-title">Gestión Menús</h1>
+    </div>
+    <button class="button button-primary new-person-button" type="button" (click)="abrirNuevo()">
+      <span class="plus-icon" aria-hidden="true">＋</span>
+      Nuevo Menú
+    </button>
+  </header>
+
+  <section class="users-card" aria-label="Listado de menús">
+    <div class="filters">
+      <label class="search-field" for="menus-search">
+        <span>Filtro:</span>
+        <span class="search-input-wrap">
+          <input
+            id="menus-search"
+            type="search"
+            [(ngModel)]="filtro"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="Nombre del menú"
+            (keydown.enter)="aplicarBusqueda()"
+          />
+          <span class="enter-hint">Enter</span>
+        </span>
+      </label>
+
+      <fieldset class="status-filter">
+        <legend>Estado</legend>
+        <label>
+          <input
+            type="radio"
+            name="menus-status"
+            [checked]="estadoFiltro === 'ACTIVOS'"
+            (change)="cambiarEstadoFiltro('ACTIVOS')"
+          />
+          <span>Activos</span>
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="menus-status"
+            [checked]="estadoFiltro === 'BAJAS'"
+            (change)="cambiarEstadoFiltro('BAJAS')"
+          />
+          <span>Bajas</span>
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="menus-status"
+            [checked]="estadoFiltro === 'TODOS'"
+            (change)="cambiarEstadoFiltro('TODOS')"
+          />
+          <span>Todos</span>
+        </label>
+      </fieldset>
+    </div>
+
+    @if (errorMessage()) {
+      <p class="inline-error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Nombre del menú</th>
+            <th scope="col" class="estado-heading">Estado</th>
+            <th scope="col" class="action-heading" title="Modificar">M</th>
+            <th scope="col" class="action-heading" title="Eliminar">B</th>
+            <th scope="col" class="action-heading" title="Habilitar">H</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (isLoading()) {
+            <tr>
+              <td colspan="5" class="table-message">Cargando menús…</td>
+            </tr>
+          } @else if (rows().length === 0) {
+            <tr>
+              <td colspan="5" class="table-message">
+                <strong>No se encontraron menús</strong>
+                <span>Prueba con otro nombre o cambia los filtros.</span>
+              </td>
+            </tr>
+          } @else {
+            @for (menu of rows(); track menu.codm) {
+              <tr>
+                <td><strong>{{ menu.nombre }}</strong></td>
+                <td class="estado-cell">
+                  <span class="state-symbol" [class.state-symbol-inactive]="menu.estado !== 1" [attr.title]="menu.estado === 1 ? 'Activo' : 'Baja'">
+                    @if (menu.estado === 1) {
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7.5 10.5v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3.5Zm0 0 4.2-8.1c.5-.9 2.1-.6 2.1.6v5.2h5.1a2 2 0 0 1 1.9 2.5l-2.2 8.1a3 3 0 0 1-2.9 2.2H7.5" />
+                      </svg>
+                    } @else {
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7.5 13.5v-11H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3.5Zm0 0 4.2 8.1c.5.9 2.1.6 2.1-.6v-5.2h5.1a2 2 0 0 0 1.9-2.5l-2.2-8.1a3 3 0 0 0-2.9-2.2H7.5" />
+                      </svg>
+                    }
+                    <span class="visually-hidden">{{ menu.estado === 1 ? 'Activo' : 'Baja' }}</span>
+                  </span>
+                </td>
+                <td class="action-cell">
+                  <button
+                    class="icon-button"
+                    type="button"
+                    title="M: Modificar"
+                    [attr.aria-label]="'Modificar el menú ' + menu.nombre"
+                    (click)="abrirEdicion(menu)"
+                  >
+                    <svg class="row-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 20h9"></path>
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+                    </svg>
+                  </button>
+                </td>
+                <td class="action-cell">
+                  <button
+                    class="icon-button icon-button-danger"
+                    type="button"
+                    title="B: Dar de baja"
+                    [disabled]="menu.estado !== 1 || statusSaving()"
+                    [attr.aria-label]="'Dar de baja el menú ' + menu.nombre"
+                    (click)="cambiarEstado(menu, false)"
+                  >
+                    <svg class="row-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M3 6h18"></path>
+                      <path d="M8 6V4h8v2M19 6l-1 14H6L5 6"></path>
+                      <path d="M10 10v6m4-6v6"></path>
+                    </svg>
+                  </button>
+                </td>
+                <td class="action-cell">
+                  <button
+                    class="icon-button icon-button-positive"
+                    type="button"
+                    title="H: Habilitar"
+                    [disabled]="menu.estado === 1 || statusSaving()"
+                    [attr.aria-label]="'Habilitar el menú ' + menu.nombre"
+                    (click)="cambiarEstado(menu, true)"
+                  >
+                    <svg class="row-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M20 10.5a8 8 0 1 0 1.6 5"></path>
+                      <path d="M20 4v7h-7"></path>
+                    </svg>
+                  </button>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="table-footer menus-footer">
+      @if (total() > 0) {
+        <nav class="pagination" aria-label="Páginas de menús">
+          <button type="button" aria-label="Página anterior" [disabled]="page() === 0" (click)="irAPagina(page() - 1)">«</button>
+          @for (pageNumber of paginasVisibles; track pageNumber) {
+            <button
+              type="button"
+              [attr.aria-current]="pageNumber === page() ? 'page' : null"
+              [class.current-page]="pageNumber === page()"
+              (click)="irAPagina(pageNumber)"
+            >{{ pageNumber + 1 }}</button>
+          }
+          <button type="button" aria-label="Página siguiente" [disabled]="page() + 1 >= pageCount()" (click)="irAPagina(page() + 1)">»</button>
+        </nav>
+      }
+      <p class="range-copy">
+        Mostrando {{ rangoInicio() }}–{{ rangoFin() }} de {{ total() }} menús
+      </p>
+    </footer>
+  </section>
+</section>
+
+@if (dialogOpen()) {
+  <div class="dialog-backdrop" (click)="cerrarDialogo()">
+    <section
+      class="person-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="menus-dialog-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="dialog-header">
+        <h2 id="menus-dialog-title">{{ tituloDialogo }}</h2>
+        <button class="close-button" type="button" aria-label="Cerrar ventana" (click)="cerrarDialogo()">×</button>
+      </header>
+
+      <form class="person-form" (ngSubmit)="guardar()" novalidate>
+        <div class="form-grid">
+          <label class="form-field">
+            <span>Nombre del menú</span>
+            <input
+              name="nombre"
+              maxlength="40"
+              required
+              [ngModel]="formulario.nombre"
+              (ngModelChange)="formulario.nombre = $event"
+            />
+          </label>
+        </div>
+
+        @if (dialogError()) {
+          <p class="field-error" role="alert">{{ dialogError() }}</p>
+        }
+
+        <footer class="dialog-actions">
+          <button class="button button-secondary" type="button" (click)="cerrarDialogo()">Cancelar</button>
+          <button class="button button-primary" type="submit" [disabled]="isSaving()">
+            {{ isSaving() ? 'Guardando…' : (formulario.codm === null ? 'Guardar' : 'Modificar') }}
+          </button>
+        </footer>
+      </form>
+    </section>
+  </div>
+}
+
+<app-confirmation-dialog
+  [open]="confirmation() !== null"
+  [message]="confirmation()?.mensaje ?? ''"
+  [busy]="statusSaving()"
+  (accepted)="aceptarConfirmacion()"
+  (canceled)="cancelarConfirmacion()"
+/>
+
+<app-success-dialog
+  [open]="successOpen()"
+  title="Operación exitosa"
+  [message]="successMessage()"
+  (closed)="successOpen.set(false)"
+/>

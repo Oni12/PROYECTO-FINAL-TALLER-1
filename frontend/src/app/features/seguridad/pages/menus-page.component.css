@@ -1,0 +1,27 @@
+@import '../../../shared/styles/crud-page.css';
+
+:host {
+  display: block;
+  min-height: 100%;
+  color: var(--text);
+}
+
+/* Columna de estado: la manito queda centrada bajo su encabezado. */
+.estado-heading,
+.estado-cell {
+  width: 110px;
+  min-width: 110px;
+  text-align: center;
+}
+
+/* Paginador centrado al pie de la tabla, como en el documento B-16. */
+.menus-footer {
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px 14px;
+}
+
+.menus-footer .range-copy {
+  text-align: center;
+}

@@ -1,0 +1,70 @@
+<div class="login-view" role="dialog" aria-modal="true" aria-labelledby="connection-title">
+  <main class="login-page">
+    <section class="connection-dialog">
+      <header class="connection-header">
+        <h1 id="connection-title">Conexión al sistema..</h1>
+      </header>
+
+      <form class="connection-form" [formGroup]="loginForm" (ngSubmit)="submit()" novalidate>
+        <label for="username">Usuario:</label>
+        <input
+          id="username"
+          name="username"
+          type="text"
+          autocomplete="username"
+          formControlName="username"
+          [attr.aria-invalid]="usernameControl.invalid && usernameControl.touched"
+          aria-describedby="username-error"
+        />
+        @if (usernameControl.touched && usernameControl.hasError('required')) {
+          <small id="username-error" class="connection-field-error" role="alert">
+            El usuario es obligatorio.
+          </small>
+        } @else if (usernameControl.touched && usernameControl.hasError('blank')) {
+          <small id="username-error" class="connection-field-error" role="alert">
+            El usuario no puede contener solo espacios.
+          </small>
+        } @else if (usernameControl.touched && usernameControl.hasError('maxlength')) {
+          <small id="username-error" class="connection-field-error" role="alert">
+            El usuario no puede superar los 15 caracteres.
+          </small>
+        }
+
+        <label for="password">Password:</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          formControlName="password"
+          [attr.aria-invalid]="passwordControl.invalid && passwordControl.touched"
+          aria-describedby="password-error"
+        />
+        @if (passwordControl.touched && passwordControl.hasError('required')) {
+          <small id="password-error" class="connection-field-error password-error" role="alert">
+            La contraseña es obligatoria.
+          </small>
+        } @else if (passwordControl.touched && passwordControl.hasError('blank')) {
+          <small id="password-error" class="connection-field-error password-error" role="alert">
+            La contraseña no puede contener solo espacios.
+          </small>
+        } @else if (passwordControl.touched && passwordControl.hasError('maxlength')) {
+          <small id="password-error" class="connection-field-error password-error" role="alert">
+            La contraseña no puede superar los 128 caracteres.
+          </small>
+        }
+
+        @if (loginError) {
+          <p class="connection-error" role="alert">{{ loginError }}</p>
+        }
+
+        <div class="connection-actions">
+          <button type="submit" [disabled]="isLoggingIn">
+            {{ isLoggingIn ? 'Conectando...' : 'Aceptar' }}
+          </button>
+          <button type="button" (click)="cancel()">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>

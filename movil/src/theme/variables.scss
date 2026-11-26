@@ -1,0 +1,56 @@
+/**
+ * Variables de Ionic. Los colores siguen la identidad del sistema de
+ * bibliotecas: azul institucional y dorado del escudo.
+ */
+:root {
+  --ion-color-primary: #2f4bd8;
+  --ion-color-primary-rgb: 47, 75, 216;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #293fbe;
+  --ion-color-primary-tint: #445edc;
+
+  --ion-color-secondary: #d9a520;
+  --ion-color-secondary-rgb: 217, 165, 32;
+  --ion-color-secondary-contrast: #1f2a5a;
+  --ion-color-secondary-contrast-rgb: 31, 42, 90;
+  --ion-color-secondary-shade: #bf911c;
+  --ion-color-secondary-tint: #ddae36;
+
+  --ion-color-success: #1f9d63;
+  --ion-color-success-rgb: 31, 157, 99;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-shade: #1b8a57;
+  --ion-color-success-tint: #35a773;
+
+  --ion-color-danger: #cf3a4a;
+  --ion-color-danger-rgb: 207, 58, 74;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-shade: #b63341;
+  --ion-color-danger-tint: #d44e5c;
+
+  --ion-color-warning: #e7a623;
+  --ion-color-warning-rgb: 231, 166, 35;
+  --ion-color-warning-contrast: #1f2a5a;
+  --ion-color-warning-shade: #cb921f;
+  --ion-color-warning-tint: #e9af39;
+
+  --ion-color-medium: #6d7893;
+  --ion-color-medium-rgb: 109, 120, 147;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-shade: #606a81;
+  --ion-color-medium-tint: #7c869e;
+
+  --ion-color-light: #f4f6fb;
+  --ion-color-light-rgb: 244, 246, 251;
+  --ion-color-light-contrast: #1f2a5a;
+  --ion-color-light-shade: #d7d8dd;
+  --ion-color-light-tint: #f5f7fb;
+
+  --ion-background-color: #eef1f8;
+  --ion-background-color-rgb: 238, 241, 248;
+  --ion-text-color: #232b45;
+  --ion-text-color-rgb: 35, 43, 69;
+
+  --ion-font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+}

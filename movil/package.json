@@ -1,0 +1,41 @@
+{
+  "name": "biblioteca-movil",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicacion movil Ionic 7.2.1 del sistema de gestion de bibliotecas UAJMS",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve --port 8100 --host 0.0.0.0",
+    "serve:dev": "ng serve --port 8100",
+    "build": "ng build",
+    "build:prod": "ng build --configuration production",
+    "build:android": "ng build --configuration android",
+    "sync:android": "npm run build:android && cap sync android",
+    "apk": "powershell -ExecutionPolicy Bypass -File scripts/build-apk.ps1",
+    "postinstall": "node scripts/patch-capacitor-android.js",
+    "watch": "ng build --watch --configuration development"
+  },
+  "dependencies": {
+    "@angular/common": "17.3.12",
+    "@angular/compiler": "17.3.12",
+    "@angular/core": "17.3.12",
+    "@angular/forms": "17.3.12",
+    "@angular/platform-browser": "17.3.12",
+    "@angular/router": "17.3.12",
+    "@capacitor/android": "^6.2.3",
+    "@capacitor/core": "^6.2.3",
+    "@ionic/angular": "7.2.1",
+    "ionicons": "7.2.2",
+    "rxjs": "~7.8.1",
+    "tslib": "^2.6.3",
+    "zone.js": "~0.14.10"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "17.3.17",
+    "@angular/cli": "17.3.17",
+    "@angular/compiler-cli": "17.3.12",
+    "@capacitor/cli": "^6.2.3",
+    "@ionic/angular-toolkit": "9.0.0",
+    "typescript": "~5.4.5"
+  }
+}

@@ -1,0 +1,107 @@
+<section class="movil-app" aria-labelledby="movil-title">
+  <header class="movil-heading">
+    <p class="movil-eyebrow">Biblioteca UAJMS</p>
+    <h1 id="movil-title">Mis préstamos</h1>
+    @if (session(); as actual) {
+      <div class="movil-user">
+        <span>{{ actual.perfil.nombreCompleto }}</span>
+        <button type="button" class="movil-link" (click)="salir()">Cerrar sesión</button>
+      </div>
+    }
+  </header>
+
+  @if (!session()) {
+    <form class="movil-login" (ngSubmit)="ingresar()" novalidate>
+      <label class="movil-field">
+        <span>Usuario</span>
+        <input
+          name="username"
+          autocomplete="username"
+          maxlength="15"
+          [(ngModel)]="credenciales.username"
+        />
+      </label>
+
+      <label class="movil-field">
+        <span>Clave</span>
+        <input
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          [(ngModel)]="credenciales.password"
+        />
+      </label>
+
+      @if (errorLogin()) {
+        <p class="movil-alert" role="alert">{{ errorLogin() }}</p>
+      }
+
+      <button class="movil-primary" type="submit" [disabled]="ingresando()">
+        {{ ingresando() ? 'Ingresando…' : 'Ingresar' }}
+      </button>
+    </form>
+  } @else {
+    @if (error()) {
+      <p class="movil-alert" role="alert">{{ error() }}</p>
+    }
+
+    @if (cargando()) {
+      <p class="movil-muted">Cargando tus préstamos…</p>
+    } @else if (historial(); as datos) {
+      @if (datos.prestamos.length === 0) {
+        <p class="movil-muted">Todavía no tienes préstamos registrados.</p>
+      } @else {
+        <ul class="movil-list">
+          @for (prestamo of datos.prestamos; track prestamo.copp) {
+            <li class="movil-card">
+              <button
+                type="button"
+                class="movil-card-head"
+                [attr.aria-expanded]="abierto() === prestamo.copp"
+                (click)="alternarDetalle(prestamo.copp)"
+              >
+                <span class="movil-card-title">Préstamo #{{ prestamo.copp }}</span>
+                <span
+                  class="movil-badge"
+                  [class.movil-badge-ok]="estadoVisible(prestamo.estado, prestamo.pendiente, prestamo.vencido) === 'Activo'"
+                  [class.movil-badge-warn]="estadoVisible(prestamo.estado, prestamo.pendiente, prestamo.vencido) === 'Vencido'"
+                  [class.movil-badge-off]="estadoVisible(prestamo.estado, prestamo.pendiente, prestamo.vencido) === 'Anulado'"
+                >
+                  {{ estadoVisible(prestamo.estado, prestamo.pendiente, prestamo.vencido) }}
+                </span>
+                <span class="movil-card-dates">
+                  {{ fechaVisible(prestamo.fini) }} → {{ fechaVisible(prestamo.ffin) }}
+                </span>
+                <span class="movil-card-count">
+                  {{ prestamo.ejemplares.length }}
+                  {{ prestamo.ejemplares.length === 1 ? 'libro' : 'libros' }}
+                </span>
+              </button>
+
+              @if (abierto() === prestamo.copp) {
+                <div class="movil-card-body">
+                  @if (prestamo.ejemplares.length === 0) {
+                    <p class="movil-muted">Sin ejemplares registrados.</p>
+                  } @else {
+                    <ul class="movil-books">
+                      @for (ejemplar of prestamo.ejemplares; track ejemplar.codinv) {
+                        <li>
+                          <strong>{{ ejemplar.titulo || 'Ejemplar ' + ejemplar.codinv }}</strong>
+                          <small>Código de inventario {{ ejemplar.codinv }}</small>
+                        </li>
+                      }
+                    </ul>
+                  }
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+
+  <footer class="movil-footer">
+    <a href="/">Versión de escritorio</a>
+  </footer>
+</section>

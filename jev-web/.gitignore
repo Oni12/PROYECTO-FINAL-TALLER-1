@@ -1,0 +1,5 @@
+# Credenciales locales (nunca subir)
+data/
+
+node_modules/
+*.log

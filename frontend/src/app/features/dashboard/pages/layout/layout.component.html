@@ -1,0 +1,131 @@
+<div class="shell" [class.menu-open]="menuOpen">
+  <header class="topbar">
+    <button
+      class="menu-toggle"
+      type="button"
+      [attr.aria-expanded]="menuOpen"
+      aria-controls="main-menu"
+      [attr.aria-label]="menuOpen ? 'Cerrar menú principal' : 'Abrir menú principal'"
+      (click)="toggleMenu()"
+    >
+      <span aria-hidden="true">☰</span>
+    </button>
+
+    <img class="settings-icon" src="logo.png" alt="Configuración" />
+
+    <div class="date-place">
+      <time [attr.datetime]="dateValue">{{ currentDate }}</time>
+    </div>
+
+    <div class="profile-controls">
+      <select
+        aria-label="Roles"
+        [value]="activeRoleCode"
+        [disabled]="roles.length === 0 || isChangingRole"
+        (change)="onRoleChange($event)"
+      >
+        @if (roles.length === 0) {
+          <option value="">{{ session() ? 'Sin roles' : 'Invitado' }}</option>
+        }
+        @for (role of roles; track role.codr) {
+          <option [value]="role.codr">{{ role.nombre }}</option>
+        }
+      </select>
+      <button
+        class="avatar-button"
+        type="button"
+        [attr.aria-expanded]="profileOpen"
+        aria-label="Abrir usuario"
+        (click)="toggleProfile()"
+      >
+        <img class="avatar" [src]="avatarImage" [alt]="displayName" />
+      </button>
+    </div>
+
+    @if (profileOpen) {
+      <app-user-modal
+        [session]="session()"
+        [avatarImage]="avatarImage"
+        (loginRequested)="openLogin()"
+        (logoutRequested)="logout()"
+        (avatarImageChange)="setAvatarImage($event)"
+        (closed)="closeProfile()"
+      />
+    }
+  </header>
+
+  @if (loginOpen) {
+    <app-login (cancelled)="closeLogin()" (authenticated)="onAuthenticated()" />
+  }
+
+  <aside id="main-menu" class="sidebar">
+    <div class="sidebar-label">MENU PRINCIPAL</div>
+    <nav class="main-nav" aria-label="Menú principal" (click)="closeMenu()">
+      @if (session() && roles.length === 0) {
+        <p class="role-feedback" role="status">
+          Tu usuario no tiene roles asignados. Contacta al administrador para que te asigne uno.
+        </p>
+      } @else if (session() && !session()?.rolActivo && !isChangingRole && !roleChangeError) {
+        <p class="role-feedback" role="status">Selecciona un rol para cargar sus menús y procesos.</p>
+      }
+      @if (isChangingRole) {
+        <p class="role-feedback" role="status">Cargando los menús y procesos del rol...</p>
+      }
+      @if (roleChangeError) {
+        <p class="role-feedback role-feedback-error" role="alert">{{ roleChangeError }}</p>
+      }
+      <section class="menu-group menu-group-static" aria-labelledby="menu-title-inicio">
+        <div class="menu-group-title">
+          <span class="menu-group-icon" aria-hidden="true">A</span>
+          <h2 id="menu-title-inicio">Inicio</h2>
+        </div>
+        <div class="menu-group-options">
+          <a routerLink="/inicio/bienvenida" class="menu-option">Bienvenida</a>
+        </div>
+      </section>
+
+      @if (session()) {
+        @for (menu of menus; track menu.codm) {
+          <section class="menu-group menu-group-dynamic" [attr.aria-labelledby]="'menu-title-' + menu.codm">
+            <div class="menu-group-title">
+              <span class="menu-group-icon" aria-hidden="true">A</span>
+              <h2 [id]="'menu-title-' + menu.codm">{{ menu.nombreMenu }}</h2>
+            </div>
+            <div class="menu-group-options">
+              @for (process of menu.procesos; track process.codp) {
+                <a [routerLink]="process.enlace" class="menu-option">{{ process.nombre }}</a>
+              } @empty {
+                <span class="menu-option menu-option-empty">Sin procesos</span>
+              }
+            </div>
+          </section>
+        }
+      }
+
+      <section class="menu-group menu-group-static" aria-labelledby="menu-title-quienes-somos">
+        <div class="menu-group-title">
+          <span class="menu-group-icon" aria-hidden="true">A</span>
+          <h2 id="menu-title-quienes-somos">Quiénes somos</h2>
+        </div>
+        <div class="menu-group-options">
+          <a routerLink="/quienes-somos/mision" class="menu-option">Nuestra misión</a>
+          <a routerLink="/quienes-somos/vision" class="menu-option">Nuestra visión</a>
+          <a routerLink="/quienes-somos/proposito" class="menu-option">Nuestro propósito</a>
+        </div>
+      </section>
+    </nav>
+  </aside>
+
+  @if (menuOpen) {
+    <button
+      class="menu-backdrop"
+      type="button"
+      aria-label="Cerrar menú principal"
+      (click)="closeMenu()"
+    ></button>
+  }
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

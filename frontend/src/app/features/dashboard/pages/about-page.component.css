@@ -1,0 +1,69 @@
+.about-page {
+  display: grid;
+  gap: 24px;
+  width: min(100%, 900px);
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 56px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  box-sizing: border-box;
+  color: var(--text);
+}
+
+.about-heading {
+  margin: 0;
+  padding: 0;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--primary-light);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+h1 {
+  margin: 0;
+  color: var(--primary);
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  line-height: 1.2;
+}
+
+.about-intro {
+  max-width: 680px;
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 1.04rem;
+  line-height: 1.7;
+}
+
+.about-card {
+  margin: 0;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+}
+
+.about-card h2 {
+  margin: 2px 0 8px;
+  color: var(--primary);
+  font-size: 1.15rem;
+}
+
+.about-card p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+@media (max-width: 520px) {
+  .about-page {
+    padding: 20px 14px;
+  }
+
+  .about-page {
+    gap: 18px;
+  }
+}

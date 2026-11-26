@@ -1,0 +1,57 @@
+<section class="profile-menu" aria-label="Perfil de usuario">
+  <button class="close-button" type="button" aria-label="Cerrar usuario" (click)="closed.emit()">
+    ×
+  </button>
+
+  <div class="profile-main">
+    <div class="photo-frame">
+      <img [src]="avatarImage" [alt]="displayName" />
+      @if (session) {
+        <button type="button" (click)="openPhotoDialog()">Cambiar foto</button>
+      }
+    </div>
+    <p>{{ displayName }}</p>
+  </div>
+
+  <div class="profile-footer">
+    @if (session) {
+      <button type="button" (click)="logoutRequested.emit()">Cerrar sesión</button>
+    } @else {
+      <button type="button" (click)="loginRequested.emit()">Conectarse</button>
+    }
+  </div>
+</section>
+
+@if (photoOpen) {
+  <div class="photo-view" role="dialog" aria-modal="true" aria-labelledby="photo-title">
+    <section class="photo-dialog">
+      <header class="photo-header">
+        <h1 id="photo-title">Modificar Foto..</h1>
+      </header>
+
+      <form class="photo-form">
+        <label for="photo-name">Nueva Foto:</label>
+        <input id="photo-name" class="photo-file-name" type="text" [value]="selectedPhotoName" readonly />
+        <input
+          #photoFile
+          class="photo-file-input"
+          type="file"
+          accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+          (change)="selectPhoto($event)"
+        />
+        <button class="browse-button" type="button" (click)="photoFile.click()">Browse</button>
+
+        @if (photoError) {
+          <p class="photo-error" role="alert">{{ photoError }}</p>
+        }
+
+        <div class="photo-actions">
+          <button type="button" [disabled]="isSavingPhoto" (click)="applyPhoto()">
+            Aceptar
+          </button>
+          <button type="button" [disabled]="isSavingPhoto" (click)="cancelPhoto()">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  </div>
+}

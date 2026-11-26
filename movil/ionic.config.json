@@ -1,0 +1,6 @@
+{
+  "name": "biblioteca-movil",
+  "type": "angular-standalone",
+  "integrations": {},
+  "defaultProject": "biblioteca-movil"
+}

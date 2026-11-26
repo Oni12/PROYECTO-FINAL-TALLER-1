@@ -1,0 +1,323 @@
+:host {
+  position: absolute;
+  top: 49px;
+  right: 0;
+  z-index: 20;
+  display: block;
+}
+
+.profile-menu {
+  position: relative;
+  width: min(434px, calc(100vw - 24px));
+  min-height: 274px;
+  overflow: visible;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  box-sizing: border-box;
+}
+
+.profile-menu::before {
+  position: absolute;
+  top: -10px;
+  right: 11px;
+  width: 17px;
+  height: 17px;
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  content: '';
+  transform: rotate(45deg);
+}
+
+.close-button {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 24px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.close-button:hover,
+.close-button:focus-visible {
+  outline: 0;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.profile-main {
+  position: relative;
+  height: 198px;
+  box-sizing: border-box;
+}
+
+.photo-frame {
+  position: absolute;
+  top: 29px;
+  left: 29px;
+  width: 138px;
+  height: 139px;
+  overflow: hidden;
+  border: 1px solid #c7d8e9;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  box-shadow: var(--shadow-sm);
+}
+
+.photo-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-frame button {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 34px;
+  border: 0;
+  background: rgb(30 58 95 / 86%);
+  color: #fff;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.photo-frame button:hover {
+  background: var(--primary-light);
+}
+
+.profile-main p {
+  position: absolute;
+  top: 57px;
+  left: 226px;
+  margin: 0;
+  overflow: hidden;
+  max-width: 180px;
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-footer {
+  height: 75px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-muted);
+  box-sizing: border-box;
+}
+
+.profile-footer button {
+  display: block;
+  width: 172px;
+  height: 43px;
+  margin: 16px auto 0;
+  border: 1px solid var(--primary-light);
+  border-radius: 8px;
+  background: var(--primary-light);
+  box-shadow: 0 3px 8px rgb(30 58 95 / 18%);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.profile-footer button:hover,
+.profile-footer button:focus-visible {
+  outline: 0;
+  background: var(--primary);
+  transform: translateY(-1px);
+}
+
+.photo-view {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 10%);
+}
+
+.photo-dialog {
+  position: relative;
+  width: min(520px, calc(100% - 24px));
+  height: 348px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-sizing: border-box;
+  box-shadow: var(--shadow-md);
+}
+
+.photo-header {
+  height: 66px;
+  border-bottom: 1px solid var(--border);
+  background: #f8fbff;
+  box-sizing: border-box;
+}
+
+.photo-header h1 {
+  margin: 0;
+  padding: 21px 16px 0;
+  color: var(--primary);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.photo-form {
+  position: relative;
+  height: calc(100% - 66px);
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
+.photo-form label {
+  position: absolute;
+  top: 78px;
+  left: 47px;
+  color: var(--primary);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.photo-file-name {
+  position: absolute;
+  top: 72px;
+  left: 168px;
+  width: 164px;
+  height: 40px;
+  padding: 4px 7px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: 0;
+  background: var(--surface);
+  box-shadow: inset 0 1px 2px rgb(30 58 95 / 6%);
+  box-sizing: border-box;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.photo-file-name:focus {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3px rgb(47 111 165 / 16%);
+}
+
+.photo-file-input {
+  display: none;
+}
+
+.browse-button {
+  position: absolute;
+  top: 69px;
+  left: 345px;
+  width: 157px;
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.browse-button:hover,
+.browse-button:focus-visible {
+  outline: 0;
+  border-color: var(--primary-light);
+  background: #d8e8f8;
+}
+
+.photo-actions {
+  position: absolute;
+  right: 0;
+  bottom: 39px;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 70px;
+}
+
+.photo-error {
+  position: absolute;
+  right: 24px;
+  bottom: 88px;
+  left: 24px;
+  margin: 0;
+  color: #a12622;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.photo-actions button {
+  width: 145px;
+  height: 40px;
+  border: 1px solid var(--primary-light);
+  border-radius: 8px;
+  background: var(--primary-light);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.photo-actions button:hover,
+.photo-actions button:focus-visible {
+  outline: 0;
+  background: var(--primary);
+}
+
+.photo-actions button:last-child {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--primary);
+}
+
+.photo-actions button:last-child:hover,
+.photo-actions button:last-child:focus-visible {
+  background: var(--primary-soft);
+}
+
+@media (max-width: 600px) {
+  .profile-main p {
+    left: 190px;
+  }
+
+  .photo-form label {
+    left: 35px;
+    font-size: 18px;
+  }
+
+  .photo-actions {
+    padding: 0 28px;
+  }
+
+  .photo-file-name {
+    left: 168px;
+    width: 160px;
+  }
+
+  .browse-button {
+    right: 28px;
+    left: auto;
+    width: 130px;
+  }
+}

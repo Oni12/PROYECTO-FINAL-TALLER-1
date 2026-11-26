@@ -1,0 +1,267 @@
+:root {
+  --primary: #1e3a5f;
+  --primary-light: #2f6fa5;
+  --primary-soft: #e8f1fb;
+  --background: #f3f6fa;
+  --surface: #ffffff;
+  --surface-muted: #eef3f8;
+  --border: #d6e0eb;
+  --text: #1f2937;
+  --muted: #64748b;
+  --danger: #b42318;
+  --shadow-sm: 0 2px 8px rgb(30 58 95 / 10%);
+  --shadow-md: 0 12px 30px rgb(15 39 66 / 18%);
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  overflow: hidden;
+  background: var(--background);
+  color: var(--text);
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+@media print {
+  body.print-user-record * {
+    visibility: hidden !important;
+  }
+
+  body.print-user-record app-gestion-usuarios-page .print-view,
+  body.print-user-record app-gestion-usuarios-page .print-view * {
+    visibility: visible !important;
+  }
+
+  body.print-user-record app-gestion-usuarios-page .print-view {
+    position: fixed;
+    inset: 0;
+    display: block;
+    padding: 24px;
+    background: #fff;
+    color: #111;
+  }
+
+  body.print-user-record app-gestion-usuarios-page .print-view header {
+    padding-bottom: 16px;
+    border-bottom: 2px solid #1e3a5f;
+    color: #1e3a5f;
+  }
+
+  body.print-user-record app-gestion-usuarios-page .print-view header p {
+    margin: 0 0 6px;
+    font-weight: 700;
+  }
+
+  body.print-user-record app-gestion-usuarios-page .print-view h1,
+  body.print-user-record app-gestion-usuarios-page .print-view h2 {
+    color: #1e3a5f;
+  }
+
+  body.print-user-record app-gestion-usuarios-page .print-view dl > div {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #d6e0eb;
+  }
+
+  body.print-user-record app-gestion-usuarios-page .print-view dt {
+    font-weight: 700;
+  }
+
+  body.print-user-record app-gestion-usuarios-page .print-view dd {
+    margin: 0;
+  }
+
+  body.print-user-record app-gestion-usuarios-page .print-date {
+    margin-top: 28px;
+    color: #64748b;
+  }
+}
+
+@media print {
+  body.print-author-record * {
+    visibility: hidden !important;
+  }
+
+  body.print-author-record app-catalogo-page .print-view,
+  body.print-author-record app-catalogo-page .print-view * {
+    visibility: visible !important;
+  }
+
+  body.print-author-record app-catalogo-page .print-view {
+    position: fixed;
+    inset: 0;
+    display: block;
+    padding: 24px;
+    background: #fff;
+    color: #111;
+  }
+
+  body.print-author-record app-catalogo-page .print-view header {
+    padding-bottom: 16px;
+    border-bottom: 2px solid #1e3a5f;
+    color: #1e3a5f;
+  }
+
+  body.print-author-record app-catalogo-page .print-view header p {
+    margin: 0 0 6px;
+    font-weight: 700;
+  }
+
+  body.print-author-record app-catalogo-page .print-view h1,
+  body.print-author-record app-catalogo-page .print-view h2 {
+    color: #1e3a5f;
+  }
+
+  body.print-author-record app-catalogo-page .print-view dl > div {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #d6e0eb;
+  }
+
+  body.print-author-record app-catalogo-page .print-view dt {
+    font-weight: 700;
+  }
+
+  body.print-author-record app-catalogo-page .print-view dd {
+    margin: 0;
+  }
+
+  body.print-author-record app-catalogo-page .print-date {
+    margin-top: 28px;
+    color: #64748b;
+  }
+}
+
+@media print {
+  body.print-text-record * {
+    visibility: hidden !important;
+  }
+
+  body.print-text-record app-textos-page .print-view,
+  body.print-text-record app-textos-page .print-view * {
+    visibility: visible !important;
+  }
+
+  body.print-text-record app-textos-page .print-view {
+    position: fixed;
+    inset: 0;
+    display: block;
+    padding: 24px;
+    background: #fff;
+    color: #111;
+  }
+
+  body.print-text-record app-textos-page .print-view header {
+    padding-bottom: 16px;
+    border-bottom: 2px solid #1e3a5f;
+    color: #1e3a5f;
+  }
+
+  body.print-text-record app-textos-page .print-view header p {
+    margin: 0 0 6px;
+    font-weight: 700;
+  }
+
+  body.print-text-record app-textos-page .print-view h1,
+  body.print-text-record app-textos-page .print-view h2 {
+    color: #1e3a5f;
+  }
+
+  body.print-text-record app-textos-page .print-view dl > div {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #d6e0eb;
+  }
+
+  body.print-text-record app-textos-page .print-view dt {
+    font-weight: 700;
+  }
+
+  body.print-text-record app-textos-page .print-view dd {
+    margin: 0;
+  }
+
+  body.print-text-record app-textos-page .print-date {
+    margin-top: 28px;
+    color: #64748b;
+  }
+}
+
+@media print {
+  body.print-prestamo-record * {
+    visibility: hidden !important;
+  }
+
+  body.print-prestamo-record app-prestamos-page .print-view,
+  body.print-prestamo-record app-prestamos-page .print-view * {
+    visibility: visible !important;
+  }
+
+  body.print-prestamo-record app-prestamos-page .print-view {
+    position: fixed;
+    inset: 0;
+    display: block;
+    padding: 24px;
+    background: #fff;
+    color: #111;
+  }
+
+  body.print-prestamo-record app-prestamos-page .print-view header {
+    padding-bottom: 16px;
+    border-bottom: 2px solid #1e3a5f;
+    color: #1e3a5f;
+  }
+
+  body.print-prestamo-record app-prestamos-page .print-view header p {
+    margin: 0 0 6px;
+    font-weight: 700;
+  }
+
+  body.print-prestamo-record app-prestamos-page .print-view h1,
+  body.print-prestamo-record app-prestamos-page .print-view h2 {
+    color: #1e3a5f;
+  }
+
+  body.print-prestamo-record app-prestamos-page .print-view dl > div {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #d6e0eb;
+  }
+
+  body.print-prestamo-record app-prestamos-page .print-view dt {
+    font-weight: 700;
+  }
+
+  body.print-prestamo-record app-prestamos-page .print-view dd {
+    margin: 0;
+  }
+
+  body.print-prestamo-record app-prestamos-page .print-date {
+    margin-top: 28px;
+    color: #64748b;
+  }
+}

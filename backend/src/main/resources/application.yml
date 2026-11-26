@@ -1,0 +1,36 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: biblioteca-backend
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/biblioteca}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: ${DB_DDL_AUTO:none}
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+app:
+  avatar:
+    directory: ${APP_AVATAR_DIR:uploads/fotos}
+  documentos:
+    directory: ${APP_DOCUMENTOS_DIR:uploads/documentos}
+  cors:
+    allowed-origin: ${FRONTEND_ORIGIN:http://localhost:4200,http://127.0.0.1:4200,http://localhost:8100,http://127.0.0.1:8100,http://localhost,https://localhost,capacitor://localhost}
+  jwt:
+    secret: ${JWT_SECRET:biblioteca-local-secret-key-change-me-2026}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:86400}
+  seed:
+    enabled: ${APP_SEED_ENABLED:false}
+    admin-login: ${APP_SEED_ADMIN_LOGIN:admin}
+    admin-password: ${APP_SEED_ADMIN_PASSWORD:Admin123!}
