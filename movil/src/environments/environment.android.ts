@@ -6,5 +6,5 @@
  */
 export const environment = {
   production: true,
-  apiBaseUrl: 'http://192.168.1.5:8080',
+  apiBaseUrl: 'https://ability-strengthening-lat-istanbul.trycloudflare.com',
 };
