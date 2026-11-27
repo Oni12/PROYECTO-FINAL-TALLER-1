@@ -60,8 +60,8 @@ __screenshots__/
 /frontend/.source/
 
 # Copias de respaldo del proyecto
-/presentacion 4/
-/presentacion 4.zip
+/presentacion [0-9]*/
+/presentacion [0-9]*.zip
 
 # Archivos de agentes, planes y documentacion generada
 *.md
