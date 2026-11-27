@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, finalize, map, of, switchMap } from 'rxjs';
 
-import { API_BASE_URL } from '../config/api.config';
+import { getApiBaseUrl } from '../config/api.config';
 import {
   AuthSession,
   LoginRequest,
@@ -34,11 +34,11 @@ export class AuthService {
 
   login(credentials: LoginRequest): Observable<AuthSession> {
     return this.http
-      .post<LoginResponse>(`${API_BASE_URL}/auth/login`, credentials)
+      .post<LoginResponse>(`${getApiBaseUrl()}/auth/login`, credentials)
       .pipe(
         switchMap((login) =>
           this.http
-            .get<UserContextResponse>(`${API_BASE_URL}/auth/perfil`, {
+            .get<UserContextResponse>(`${getApiBaseUrl()}/auth/perfil`, {
               headers: { Authorization: `Bearer ${login.token}` },
             })
             .pipe(
@@ -55,7 +55,7 @@ export class AuthService {
 
   /** Cierra la sesion en el backend y siempre limpia el almacenamiento local. */
   logout(): Observable<void> {
-    return this.http.post<void>(`${API_BASE_URL}/auth/logout`, {}).pipe(
+    return this.http.post<void>(`${getApiBaseUrl()}/auth/logout`, {}).pipe(
       catchError(() => of(void 0)),
       finalize(() => this.limpiarSesion()),
     );

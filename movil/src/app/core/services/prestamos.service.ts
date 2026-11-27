@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { API_BASE_URL } from '../config/api.config';
+import { getApiBaseUrl } from '../config/api.config';
 import { HistorialUsuario } from '../models/prestamo.models';
 
 /**
@@ -15,7 +15,7 @@ export class PrestamosService {
 
   historialUsuario(codper: number): Observable<HistorialUsuario> {
     return this.http.get<HistorialUsuario>(
-      `${API_BASE_URL}/api/consultas/prestamos-por-usuario/${codper}`,
+      `${getApiBaseUrl()}/api/consultas/prestamos-por-usuario/${codper}`,
     );
   }
 }

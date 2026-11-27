@@ -22,6 +22,7 @@ import java.util.Locale;
  * CRUD de areas (pantalla B-6). La baja es logica para no romper los textos
  * que referencian el area.
  */
+
 @Service
 @RequiredArgsConstructor
 public class AreaService {

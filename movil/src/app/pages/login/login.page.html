@@ -41,5 +41,9 @@
         </button>
       </div>
     </form>
+
+    <button class="servidor-boton" type="button" (click)="configurarServidor()">
+      Servidor: {{ servidor() || 'mismo origen' }}
+    </button>
   </div>
 </ion-content>

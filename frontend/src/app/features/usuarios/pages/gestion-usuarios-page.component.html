@@ -236,21 +236,27 @@
               name="apellidoPaterno"
               [(ngModel)]="formulario.apellidoPaterno"
               maxlength="40"
-              required
               autocomplete="family-name"
-              [class.field-invalid]="campoObligatorioInvalido('apellidoPaterno')"
-              [attr.aria-invalid]="campoObligatorioInvalido('apellidoPaterno')"
-              aria-describedby="apellido-paterno-error"
+              [class.field-invalid]="campoObligatorioInvalido('apellidos')"
+              [attr.aria-invalid]="campoObligatorioInvalido('apellidos')"
+              aria-describedby="apellidos-error"
             />
-            @if (campoObligatorioInvalido('apellidoPaterno')) {
-              <small id="apellido-paterno-error" class="field-error" role="alert">
-                El apellido paterno es obligatorio.
-              </small>
-            }
           </label>
           <label class="form-field">
             <span>Ap. materno</span>
-            <input name="apellidoMaterno" [(ngModel)]="formulario.apellidoMaterno" maxlength="40" />
+            <input
+              name="apellidoMaterno"
+              [(ngModel)]="formulario.apellidoMaterno"
+              maxlength="40"
+              [class.field-invalid]="campoObligatorioInvalido('apellidos')"
+              [attr.aria-invalid]="campoObligatorioInvalido('apellidos')"
+              aria-describedby="apellidos-error"
+            />
+            @if (campoObligatorioInvalido('apellidos')) {
+              <small id="apellidos-error" class="field-error" role="alert">
+                Registra al menos un apellido (paterno o materno).
+              </small>
+            }
           </label>
           <fieldset
             class="form-field gender-field"

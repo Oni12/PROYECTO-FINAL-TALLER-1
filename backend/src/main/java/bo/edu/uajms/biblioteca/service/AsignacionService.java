@@ -23,21 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
-/**
- * Asignaciones de seguridad de las pantallas B-17, B-18 y B-19.
- *
- * <ul>
- *   <li>B-17: procesos que se muestran dentro de un menu ({@code mepro}).</li>
- *   <li>B-18: menus que ve un rol ({@code rolme}).</li>
- *   <li>B-19: roles que tiene un usuario ({@code rolusu}).</li>
- * </ul>
- *
- * <p>Las tres pantallas comparten el mismo comportamiento: consultar los hijos ya
- * asignados a un padre y activar o quitar uno con una casilla. Las operaciones
- * son idempotentes (asignar dos veces no duplica filas y quitar algo que no
- * estaba no falla) y siempre devuelven la lista actualizada de IDs para que la
- * interfaz pueda refrescar la columna "SI asignados".</p>
- */
+
 @Service
 @RequiredArgsConstructor
 public class AsignacionService {

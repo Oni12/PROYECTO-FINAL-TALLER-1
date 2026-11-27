@@ -278,15 +278,18 @@ export class GestionUsuariosPageComponent implements OnInit, OnDestroy {
     this.dialogError.set('');
   }
 
-  campoObligatorioInvalido(campo: 'ci' | 'nombre' | 'apellidoPaterno' | 'genero'): boolean {
+  campoObligatorioInvalido(campo: 'ci' | 'nombre' | 'apellidos' | 'genero'): boolean {
     if (!this.intentoGuardado()) return false;
     switch (campo) {
       case 'ci':
         return this.formulario.ci.trim() === '';
       case 'nombre':
         return this.formulario.nombre.trim() === '';
-      case 'apellidoPaterno':
-        return this.formulario.apellidoPaterno.trim() === '';
+      case 'apellidos':
+        return (
+          this.formulario.apellidoPaterno.trim() === '' &&
+          this.formulario.apellidoMaterno.trim() === ''
+        );
       case 'genero':
         return this.formulario.genero === '';
     }
@@ -380,7 +383,8 @@ export class GestionUsuariosPageComponent implements OnInit, OnDestroy {
     return (
       this.formulario.ci.trim() === '' ||
       this.formulario.nombre.trim() === '' ||
-      this.formulario.apellidoPaterno.trim() === '' ||
+      (this.formulario.apellidoPaterno.trim() === '' &&
+        this.formulario.apellidoMaterno.trim() === '') ||
       this.formulario.genero === ''
     );
   }

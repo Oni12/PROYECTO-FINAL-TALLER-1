@@ -1,5 +1,6 @@
 package bo.edu.uajms.biblioteca.dto;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -17,4 +18,9 @@ public record GestionUsuarioRequest(
         @NotBlank @Pattern(regexp = "(?i)[AP]", message = "El tipo debe ser A o P") String tipoPersonal,
         List<@NotBlank @Size(max = 20) String> telefonos
 ) {
+    @AssertTrue(message = "Registra al menos un apellido (paterno o materno).")
+    public boolean isAlMenosUnApellido() {
+        return (apellidoPaterno != null && !apellidoPaterno.isBlank())
+                || (apellidoMaterno != null && !apellidoMaterno.isBlank());
+    }
 }
